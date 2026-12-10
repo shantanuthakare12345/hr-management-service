@@ -1,0 +1,539 @@
+/* =====================================
+   USER MANAGEMENT PAGE
+===================================== */
+
+.um-page {
+  padding: 24px;
+  color: #1e293b;
+  min-width: 0;
+}
+
+.um-page * {
+  box-sizing: border-box;
+}
+
+.um-page button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.um-page button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   PAGE HEADER
+===================================== */
+
+.um-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.um-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.um-header p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.um-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.um-add-btn:hover {
+  background: #1d4ed8;
+}
+
+/* =====================================
+   SUMMARY CARDS
+===================================== */
+
+.um-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.um-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #ffffff;
+  padding: 22px 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+}
+
+.um-summary-card p {
+  margin: 0 0 6px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.um-summary-card h2 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.um-card-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.um-blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.um-green {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+.um-red {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.um-purple {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+/* =====================================
+   TABLE CARD
+===================================== */
+
+.um-table-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.um-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 22px;
+}
+
+.um-table-header h2 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+
+.um-table-header p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.um-refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 13px;
+}
+
+/* =====================================
+   SEARCH AND FILTERS
+===================================== */
+
+.um-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 22px 22px;
+}
+
+.um-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 220px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  padding: 11px 13px;
+  color: #64748b;
+}
+
+.um-search:focus-within {
+  border-color: #2563eb;
+}
+
+.um-search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.um-filters select {
+  padding: 11px 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  min-width: 135px;
+}
+
+.um-clear-btn {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 11px 14px;
+  color: #475569;
+  font-size: 13px;
+}
+
+/* =====================================
+   USER TABLE
+===================================== */
+
+.um-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.um-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 850px;
+  text-align: left;
+}
+
+.um-table thead {
+  background: #f8fafc;
+}
+
+.um-table th {
+  padding: 15px 20px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.um-table td {
+  padding: 17px 20px;
+  font-size: 14px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}
+
+.um-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.um-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.um-avatar {
+  height: 40px;
+  width: 40px;
+  flex-shrink: 0;
+  background: #e0e7ff;
+  color: #4338ca;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.um-user-info strong {
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.um-current-user {
+  display: inline-block;
+  margin-left: 7px;
+  color: #2563eb;
+  font-size: 11px;
+}
+
+/* =====================================
+   ROLE BADGES
+===================================== */
+
+.um-role {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.um-role-admin {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.um-role-hr {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.um-role-employee {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* =====================================
+   ACCOUNT STATUS
+===================================== */
+
+.um-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.um-status-dot {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.um-active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.um-inactive {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* =====================================
+   ACTION BUTTONS
+===================================== */
+
+.um-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.um-action-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 7px;
+  transition: background 0.2s;
+}
+
+.um-edit-btn {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.um-edit-btn:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.um-password-btn {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.um-password-btn:hover:not(:disabled) {
+  background: #fef3c7;
+}
+
+.um-deactivate-btn {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.um-deactivate-btn:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.um-activate-btn {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+.um-activate-btn:hover:not(:disabled) {
+  background: #dcfce7;
+}
+
+/* =====================================
+   NOTIFICATIONS
+===================================== */
+
+.um-success,
+.um-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.um-success {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.um-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.um-success button,
+.um-error button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 21px;
+}
+
+/* =====================================
+   EMPTY AND LOADING STATES
+===================================== */
+
+.um-empty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 65px 20px;
+  color: #64748b;
+  text-align: center;
+}
+
+.um-empty h3,
+.um-empty p {
+  margin: 0;
+}
+
+.um-table-footer {
+  padding: 18px 22px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.um-spin {
+  animation: um-rotate 0.8s linear infinite;
+}
+
+@keyframes um-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1200px) {
+  .um-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .um-page {
+    padding: 16px;
+  }
+
+  .um-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .um-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .um-search {
+    min-width: 0;
+  }
+
+  .um-summary-card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .um-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .um-header h1 {
+    font-size: 24px;
+  }
+}

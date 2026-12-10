@@ -1,0 +1,1077 @@
+
+/* =====================================
+   LEAVE BALANCE MANAGEMENT
+===================================== */
+
+.leave-balances-page {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+/* =====================================
+   PAGE HEADER
+===================================== */
+
+.leave-balances-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.leave-balances-header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.leave-balances-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* =====================================
+   ADD LEAVE BALANCE BUTTON
+===================================== */
+
+.add-leave-balance-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-leave-balance-btn:hover {
+  background: #1d4ed8;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.leave-balances-content {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+}
+
+/* =====================================
+   SEARCH AND FILTER
+===================================== */
+
+.leave-balances-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.leave-balances-toolbar input,
+.leave-balances-toolbar select {
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.leave-balances-toolbar input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.leave-balances-toolbar select {
+  min-width: 150px;
+}
+
+.leave-balances-toolbar input:focus,
+.leave-balances-toolbar select:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+/* =====================================
+   LEAVE BALANCE TABLE
+===================================== */
+
+.leave-balances-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.leave-balances-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.leave-balances-table th {
+  background: #f1f5f9;
+  color: #475569;
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.leave-balances-table td {
+  padding: 14px 16px;
+  color: #334155;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.leave-balances-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* =====================================
+   BALANCE STATUS
+===================================== */
+
+.balance-available,
+.balance-empty {
+  display: inline-block;
+  min-width: 36px;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.balance-available {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.balance-empty {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* =====================================
+   ERROR MESSAGE
+===================================== */
+
+.leave-balances-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+/* =====================================
+   PAGINATION
+===================================== */
+
+.leave-balances-pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.leave-balances-pagination button {
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.leave-balances-pagination button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.leave-balances-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.leave-balances-pagination span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* =====================================
+   ADD LEAVE BALANCE FORM
+===================================== */
+
+.add-leave-balance-form {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.add-leave-balance-form h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* FORM LAYOUT */
+
+.add-leave-balance-form form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* FORM LABELS */
+
+.add-leave-balance-form label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+}
+
+/* FORM INPUTS */
+
+.add-leave-balance-form input,
+.add-leave-balance-form select {
+  width: 100%;
+  height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.add-leave-balance-form input:focus,
+.add-leave-balance-form select:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+/* FORM ERROR */
+
+.add-leave-balance-form [role="alert"] {
+  color: #dc2626;
+  font-size: 14px;
+  margin: 4px 0;
+}
+
+/* FORM BUTTONS */
+
+.add-leave-balance-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.add-leave-balance-form .form-actions button {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-leave-balance-form .form-actions button:first-child {
+  background: #ffffff;
+  color: #334155;
+}
+
+.add-leave-balance-form .form-actions button:first-child:hover {
+  background: #f1f5f9;
+}
+
+.add-leave-balance-form .form-actions button:last-child {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.add-leave-balance-form .form-actions button:last-child:hover {
+  background: #1d4ed8;
+}
+
+.add-leave-balance-form .form-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+  .leave-balances-page {
+    padding: 16px;
+  }
+
+  .leave-balances-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .add-leave-balance-btn {
+    width: 100%;
+  }
+
+  .leave-balances-content {
+    padding: 16px;
+  }
+
+  .leave-balances-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .leave-balances-toolbar input,
+  .leave-balances-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .leave-balances-pagination {
+    justify-content: center;
+  }
+
+  .add-leave-balance-form {
+    padding: 16px;
+  }
+
+  .add-leave-balance-form .form-actions {
+    flex-direction: column;
+  }
+
+  .add-leave-balance-form .form-actions button {
+    width: 100%;
+  }
+}
+
+
+/* =====================================
+   EDIT LEAVE BALANCE FORM
+===================================== */
+
+.edit-leave-balance-form {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.edit-leave-balance-form h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.edit-leave-balance-form form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.edit-leave-balance-form label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.edit-leave-balance-form input {
+  width: 100%;
+  height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+.edit-leave-balance-form input[readonly] {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.edit-leave-balance-form input:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.edit-leave-balance-form [role="alert"] {
+  color: #dc2626;
+  font-size: 14px;
+}
+
+.edit-leave-balance-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.edit-leave-balance-form .form-actions button {
+  padding: 10px 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-leave-balance-form .form-actions button:first-child {
+  background: #ffffff;
+  color: #334155;
+}
+
+.edit-leave-balance-form .form-actions button:last-child {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.edit-leave-balance-form .form-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* EDIT BUTTON IN TABLE */
+
+.edit-leave-balance-btn {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-leave-balance-btn:hover {
+  background: #dbeafe;
+}
+
+@media (max-width: 768px) {
+  .edit-leave-balance-form {
+    padding: 16px;
+  }
+
+  .edit-leave-balance-form .form-actions {
+    flex-direction: column;
+  }
+
+  .edit-leave-balance-form .form-actions button {
+    width: 100%;
+  }
+}
+
+
+/* =====================================
+   REFRESH LEAVE BALANCES BUTTON
+===================================== */
+
+.refresh-leave-balances-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 16px;
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.refresh-leave-balances-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.refresh-leave-balances-btn:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.refresh-leave-balances-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE REFRESH BUTTON */
+
+@media (max-width: 768px) {
+  .refresh-leave-balances-btn {
+    width: 100%;
+  }
+}
+
+
+/* =====================================
+   REFRESH BUTTON WITH ICON
+===================================== */
+
+.refresh-leave-balances-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.refresh-leave-balances-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.refresh-leave-balances-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.refresh-leave-balances-btn svg {
+  flex-shrink: 0;
+}
+
+/* ROTATING REFRESH ICON */
+
+.refresh-icon-spinning {
+  animation: refresh-spin 1s linear infinite;
+}
+
+@keyframes refresh-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+  .refresh-leave-balances-btn {
+    width: 100%;
+  }
+}
+
+/* =====================================
+   SUCCESS MESSAGE
+===================================== */
+
+.leave-balances-success {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.leave-balances-success button {
+  background: transparent;
+  border: none;
+  color: #166534;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* =====================================
+   CLEAR FILTERS BUTTON
+===================================== */
+
+.clear-leave-filters-btn {
+  min-height: 42px;
+  padding: 10px 16px;
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.clear-leave-filters-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.clear-leave-filters-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .clear-leave-filters-btn {
+    width: 100%;
+  }
+}
+
+
+/* =====================================
+   LEAVE BALANCE SUMMARY CARDS
+===================================== */
+
+.leave-balance-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.leave-summary-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.leave-summary-card p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.leave-summary-card h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+@media (max-width: 1000px) {
+  .leave-balance-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .leave-balance-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =====================================
+   LEAVE BALANCE TABLE SORTING
+===================================== */
+
+.leave-balance-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.leave-balance-sort-btn svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.leave-balance-sort-btn:hover {
+  color: #2563eb;
+}
+
+.leave-balance-sort-btn:hover svg {
+  opacity: 1;
+}
+
+.leave-balance-sort-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+
+/* =====================================
+   PAGE SIZE SELECTOR
+===================================== */
+
+.leave-balances-page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.leave-balances-page-size label,
+.leave-balances-page-size span {
+  font-size: 14px;
+  color: #475569;
+}
+
+.leave-balances-page-size select {
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #334155;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .leave-balances-pagination {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+
+/* =====================================
+   EXPORT CSV BUTTON
+===================================== */
+
+.export-leave-balances-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #15803d;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.export-leave-balances-btn:hover:not(:disabled) {
+  background: #166534;
+}
+
+.export-leave-balances-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.export-leave-balances-btn:focus-visible {
+  outline: 2px solid #15803d;
+  outline-offset: 3px;
+}
+
+
+/* =====================================
+   DELETE LEAVE BALANCE
+===================================== */
+
+/* EDIT AND DELETE BUTTON CONTAINER */
+
+.leave-balance-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* DELETE BUTTON IN TABLE */
+
+.delete-leave-balance-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.delete-leave-balance-btn:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.delete-leave-balance-btn:disabled,
+.edit-leave-balance-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.delete-leave-balance-btn:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
+}
+
+/* =====================================
+   DELETE CONFIRMATION OVERLAY
+===================================== */
+
+.leave-delete-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+  box-sizing: border-box;
+}
+
+/* =====================================
+   DELETE CONFIRMATION DIALOG
+===================================== */
+
+.leave-delete-dialog {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* WARNING ICON */
+
+.leave-delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  background: #fee2e2;
+  color: #dc2626;
+  border-radius: 50%;
+}
+
+/* DIALOG TITLE */
+
+.leave-delete-dialog h2 {
+  margin: 0 0 12px;
+  color: #1e293b;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* DIALOG DESCRIPTION */
+
+.leave-delete-dialog > p {
+  margin: 0 0 18px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   SELECTED BALANCE DETAILS
+===================================== */
+
+.leave-delete-details {
+  padding: 16px;
+  margin-bottom: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.leave-delete-details p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  color: #334155;
+  font-size: 14px;
+}
+
+.leave-delete-details p:last-child {
+  margin-bottom: 0;
+}
+
+.leave-delete-details strong {
+  color: #475569;
+  font-weight: 600;
+}
+
+/* WARNING MESSAGE */
+
+.leave-delete-dialog .leave-delete-warning {
+  margin-bottom: 22px;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   CONFIRMATION BUTTONS
+===================================== */
+
+.leave-delete-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.leave-delete-dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+/* CANCEL BUTTON */
+
+.leave-delete-cancel-btn {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.leave-delete-cancel-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* CONFIRM DELETE BUTTON */
+
+.leave-delete-confirm-btn {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #dc2626;
+}
+
+.leave-delete-confirm-btn:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* DISABLED BUTTONS */
+
+.leave-delete-dialog-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* KEYBOARD FOCUS */
+
+.leave-delete-dialog-actions button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* =====================================
+   MOBILE RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 480px) {
+  .leave-delete-dialog {
+    padding: 20px;
+  }
+
+  .leave-delete-dialog h2 {
+    font-size: 19px;
+  }
+
+  .leave-delete-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .leave-delete-dialog-actions button {
+    width: 100%;
+  }
+}
+
+
+/* =====================================
+   CANCEL APPROVED LEAVE BUTTON
+===================================== */
+
+.cancel-approved-leave-btn {
+  background: #ea580c;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.cancel-approved-leave-btn:hover:not(:disabled) {
+  background: #c2410c;
+}
+
+.cancel-approved-leave-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancel-approved-leave-btn:focus-visible {
+  outline: 2px solid #fdba74;
+  outline-offset: 2px;
+}

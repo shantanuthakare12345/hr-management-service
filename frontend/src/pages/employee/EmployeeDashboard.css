@@ -1,0 +1,373 @@
+/* EMPLOYEE DASHBOARD */
+
+.employee-dashboard {
+  min-height: 100vh;
+  padding: 32px;
+  background: #f1f5f9;
+  color: #1e293b;
+  box-sizing: border-box;
+}
+
+/* HEADER */
+
+.employee-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.employee-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.employee-header p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* LOGOUT BUTTON */
+
+.employee-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.employee-logout:hover {
+  background: #b91c1c;
+}
+
+/* TODAY'S ATTENDANCE CARD */
+
+.employee-attendance-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 24px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.employee-attendance-card h2,
+.employee-history h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  margin: 0 0 12px;
+}
+
+.employee-attendance-card h2 svg,
+.employee-history h2 svg {
+  color: #2563eb;
+}
+
+.employee-attendance-card > p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* ATTENDANCE SUMMARY */
+
+.employee-attendance-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.employee-stat-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.employee-stat-card span {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.employee-stat-card h3 {
+  font-size: 22px;
+  margin: 12px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* CHECK-IN AND CHECK-OUT BUTTONS */
+
+.employee-attendance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.employee-checkin-btn,
+.employee-checkout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 160px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.employee-checkin-btn {
+  background: #16a34a;
+}
+
+.employee-checkin-btn:hover:not(:disabled) {
+  background: #15803d;
+}
+
+.employee-checkout-btn {
+  background: #dc2626;
+}
+
+.employee-checkout-btn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.employee-checkin-btn:disabled,
+.employee-checkout-btn:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* SUCCESS MESSAGE */
+
+.employee-attendance-card .employee-success {
+  background: #dcfce7;
+  color: #15803d;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-top: 20px;
+}
+
+/* ERROR MESSAGE */
+
+.employee-attendance-card .employee-error {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-top: 20px;
+}
+
+/* ATTENDANCE HISTORY */
+
+.employee-history {
+  background: #ffffff;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.employee-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+/* ATTENDANCE TABLE */
+
+.employee-attendance-table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.employee-attendance-table thead {
+  background: #f8fafc;
+}
+
+.employee-attendance-table th {
+  padding: 15px;
+  text-align: left;
+  color: #475569;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.employee-attendance-table td {
+  padding: 16px 15px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.employee-attendance-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.employee-attendance-table td[colspan] {
+  text-align: center;
+  padding: 32px;
+  color: #64748b;
+}
+
+/* ATTENDANCE STATUS */
+
+.employee-status {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #475569;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employee-status.present {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.employee-status.absent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.employee-status.half_day {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1024px) {
+  .employee-attendance-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .employee-dashboard {
+    padding: 16px;
+  }
+
+  .employee-header h1 {
+    font-size: 22px;
+  }
+
+  .employee-attendance-card,
+  .employee-history {
+    padding: 16px;
+  }
+
+  .employee-attendance-actions button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .employee-attendance-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-attendance-actions {
+    flex-direction: column;
+  }
+
+  .employee-attendance-actions button {
+    width: 100%;
+  }
+}
+
+/* =====================================
+   EMPLOYEE HEADER ACTIONS - NEW
+===================================== */
+
+.employee-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* =====================================
+   MY SALARY BUTTON
+===================================== */
+
+.employee-salary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.employee-salary-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.employee-salary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   RESPONSIVE HEADER
+===================================== */
+
+@media (max-width: 768px) {
+
+  .employee-header-actions {
+    flex-wrap: wrap;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .employee-header-actions {
+    width: 100%;
+  }
+
+  .employee-header-actions button {
+    flex: 1;
+  }
+
+}

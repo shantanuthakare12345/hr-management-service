@@ -1,0 +1,371 @@
+/* PAGE CONTAINER */
+
+.policy-page {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #1e293b;
+}
+
+/* PAGE HEADER */
+
+.policy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.policy-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.policy-header p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* COMMON BUTTON STYLES */
+
+.policy-primary-btn,
+.policy-secondary-btn,
+.policy-edit-btn,
+.policy-activate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+/* PRIMARY BUTTON */
+
+.policy-primary-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+}
+
+.policy-primary-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+/* SECONDARY BUTTON */
+
+.policy-secondary-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.policy-secondary-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+/* DISABLED BUTTONS */
+
+.policy-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* COMMON CARD DESIGN */
+
+.policy-active-card,
+.policy-form-card,
+.policy-history {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* SECTION HEADER */
+
+.policy-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.policy-section-header h2,
+.policy-form-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.policy-section-header h2 svg {
+  color: #2563eb;
+}
+
+/* ACTIVE POLICY SUMMARY */
+
+.policy-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.policy-stat {
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  border-radius: 8px;
+}
+
+.policy-stat span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.policy-stat h3 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* POLICY STATUS */
+
+.policy-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.policy-status.active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.policy-status.inactive {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+/* CREATE AND EDIT FORM */
+
+.policy-form-card h2 {
+  margin-bottom: 24px;
+}
+
+.policy-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.policy-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.policy-form-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.policy-form-group input {
+  width: 100%;
+  height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.policy-form-group input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* FORM ACTION BUTTONS */
+
+.policy-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* POLICY HISTORY TABLE */
+
+.policy-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.policy-table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.policy-table thead {
+  background: #f8fafc;
+}
+
+.policy-table th {
+  padding: 15px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.policy-table td {
+  padding: 16px 12px;
+  color: #334155;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.policy-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.policy-table td[colspan] {
+  padding: 32px;
+  text-align: center;
+  color: #64748b;
+}
+
+/* ROW ACTIONS */
+
+.policy-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* EDIT BUTTON */
+
+.policy-edit-btn {
+  padding: 7px 12px;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.policy-edit-btn:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+/* ACTIVATE BUTTON */
+
+.policy-activate-btn {
+  padding: 7px 12px;
+  color: #15803d;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+}
+
+.policy-activate-btn:hover:not(:disabled) {
+  background: #bbf7d0;
+}
+
+/* SUCCESS MESSAGE */
+
+.policy-success {
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* ERROR MESSAGE */
+
+.policy-error {
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+  .policy-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .policy-page {
+    padding: 15px;
+  }
+
+  .policy-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .policy-header h1 {
+    font-size: 22px;
+  }
+
+  .policy-active-card,
+  .policy-form-card,
+  .policy-history {
+    padding: 16px;
+  }
+
+  .policy-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .policy-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .policy-form-actions {
+    flex-direction: column;
+  }
+
+  .policy-form-actions button {
+    width: 100%;
+  }
+
+  .policy-header .policy-primary-btn {
+    width: 100%;
+  }
+}

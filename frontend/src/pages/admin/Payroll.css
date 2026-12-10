@@ -1,0 +1,1000 @@
+/* PAGE CONTAINER */
+
+.payroll-page {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #1e293b;
+}
+
+/* PAGE HEADER */
+
+.payroll-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.payroll-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.payroll-header p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* COMMON BUTTON STYLES */
+
+.payroll-primary-btn,
+.payroll-secondary-btn,
+.payroll-approve-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+/* PRIMARY BUTTON */
+
+.payroll-primary-btn {
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  color: #ffffff;
+}
+
+.payroll-primary-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+/* SECONDARY BUTTON */
+
+.payroll-secondary-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.payroll-secondary-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+/* APPROVE BUTTON */
+
+.payroll-approve-btn {
+  padding: 7px 12px;
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.payroll-approve-btn:hover:not(:disabled) {
+  background: #bbf7d0;
+}
+
+/* DISABLED BUTTONS */
+
+.payroll-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* PAYROLL SUMMARY CARDS */
+
+.payroll-summary {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.payroll-card {
+  min-width: 0;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.payroll-card span {
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.payroll-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* DRAFT PAYROLL CARD */
+
+.payroll-card.draft {
+  border-left-color: #d97706;
+}
+
+.payroll-card.draft h2 {
+  color: #d97706;
+}
+
+/* APPROVED PAYROLL CARD */
+
+.payroll-card.approved {
+  border-left-color: #16a34a;
+}
+
+.payroll-card.approved h2 {
+  color: #16a34a;
+}
+
+/* GROSS SALARY CARD */
+
+.payroll-card.gross {
+  border-left-color: #7c3aed;
+}
+
+.payroll-card.gross h2 {
+  color: #7c3aed;
+}
+
+/* TOTAL DEDUCTIONS CARD */
+
+.payroll-card.deductions {
+  border-left-color: #dc2626;
+}
+
+.payroll-card.deductions h2 {
+  color: #dc2626;
+}
+
+/* NET SALARY CARD */
+
+.payroll-card.net {
+  border-left-color: #16a34a;
+}
+
+.payroll-card.net h2 {
+  color: #16a34a;
+}
+
+/* COMMON CONTENT CARDS */
+
+.payroll-form-card,
+.payroll-content {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.payroll-form-card h2,
+.payroll-content h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 24px;
+}
+
+.payroll-form-card h2 svg {
+  color: #2563eb;
+}
+
+/* PAYROLL GENERATION FORM */
+
+.payroll-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.payroll-form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+
+.payroll-form-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.payroll-form-group input,
+.payroll-form-group select,
+.payroll-form-group textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.payroll-form-group input,
+.payroll-form-group select {
+  height: 44px;
+}
+
+.payroll-form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.payroll-form-group input:focus,
+.payroll-form-group select:focus,
+.payroll-form-group textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* LIVE SALARY PREVIEW */
+
+.payroll-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 20px;
+  margin-top: 24px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.payroll-preview > div {
+  padding: 12px;
+  min-width: 0;
+}
+
+.payroll-preview > div:not(:last-child) {
+  border-right: 1px solid #e2e8f0;
+}
+
+.payroll-preview span {
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.payroll-preview h3 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* SALARY COLORS */
+
+.payroll-page .payroll-red {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.payroll-page .payroll-green {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+/* FORM ACTION BUTTONS */
+
+.payroll-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* PAYROLL FILTER TOOLBAR */
+
+.payroll-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.payroll-toolbar select {
+  min-width: 140px;
+  height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.payroll-toolbar select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.payroll-toolbar button {
+  height: 42px;
+}
+
+/* PAYROLL TABLE CONTAINER */
+
+.payroll-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* PAYROLL TABLE */
+
+.payroll-table {
+  width: 100%;
+  min-width: 1200px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.payroll-table thead {
+  background: #f8fafc;
+}
+
+.payroll-table th {
+  padding: 15px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.payroll-table td {
+  padding: 16px 12px;
+  color: #334155;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.payroll-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* SALARY COLUMN ALIGNMENT */
+
+.payroll-table th:nth-child(n+3):nth-child(-n+8),
+.payroll-table td:nth-child(n+3):nth-child(-n+8) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* PAYROLL STATUS */
+
+.payroll-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.payroll-status.draft {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.payroll-status.approved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.payroll-status.paid {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* EMPTY STATE */
+
+.payroll-table .payroll-empty {
+  padding: 40px;
+  text-align: center;
+  color: #64748b;
+}
+
+/* SUCCESS MESSAGE */
+
+.payroll-success {
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* ERROR MESSAGE */
+
+.payroll-error {
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1500px) {
+  .payroll-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .payroll-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .payroll-card h2 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .payroll-page {
+    padding: 15px;
+  }
+
+  .payroll-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .payroll-header h1 {
+    font-size: 22px;
+  }
+
+  .payroll-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .payroll-form-card,
+  .payroll-content {
+    padding: 16px;
+  }
+
+  .payroll-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payroll-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .payroll-preview > div:not(:last-child) {
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .payroll-toolbar select,
+  .payroll-toolbar button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .payroll-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .payroll-form-actions {
+    flex-direction: column;
+  }
+
+  .payroll-form-actions button,
+  .payroll-header .payroll-primary-btn {
+    width: 100%;
+  }
+}
+
+/* =====================================
+   ATTENDANCE DEDUCTION SECTION
+===================================== */
+
+.payroll-deduction-section {
+  margin: 24px 0;
+  padding: 24px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+/* DEDUCTION HEADER */
+
+.payroll-deduction-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.payroll-deduction-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 8px;
+}
+
+.payroll-deduction-header p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.payroll-deduction-header button {
+  white-space: nowrap;
+}
+
+/* DEDUCTION RESULT CONTAINER */
+
+.payroll-deduction-result {
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+/* ATTENDANCE BREAKDOWN GRID */
+
+.payroll-deduction-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* ATTENDANCE BREAKDOWN CARD */
+
+.payroll-deduction-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.payroll-deduction-item span {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.payroll-deduction-item h3 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* CALCULATED DEDUCTION AMOUNT */
+
+.payroll-calculated-deduction {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.payroll-calculated-deduction span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #991b1b;
+}
+
+.payroll-calculated-deduction h2 {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.payroll-calculated-deduction p {
+  font-size: 13px;
+  color: #92400e;
+  margin: 10px 0 0;
+}
+
+/* DEDUCTION REVIEW MESSAGE */
+
+.payroll-deduction-result > p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+  margin: 16px 0 0;
+}
+
+/* ATTENDANCE DEDUCTION INPUT */
+
+.payroll-deduction-section .payroll-form-group {
+  max-width: 400px;
+}
+
+.payroll-deduction-section .payroll-form-group input {
+  font-size: 16px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1024px) {
+  .payroll-deduction-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .payroll-deduction-section {
+    padding: 16px;
+  }
+
+  .payroll-deduction-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .payroll-deduction-header button {
+    width: 100%;
+  }
+
+  .payroll-deduction-section .payroll-form-group {
+    max-width: 100%;
+  }
+
+  .payroll-deduction-item h3 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .payroll-deduction-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payroll-calculated-deduction h2 {
+    font-size: 24px;
+  }
+}
+
+/* =====================================
+   UPDATED PAYROLL SUMMARY GRID
+===================================== */
+
+.payroll-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* =====================================
+   PAID PAYROLL SUMMARY CARD
+===================================== */
+
+.payroll-card.paid {
+  border-left-color: #2563eb;
+}
+
+.payroll-card.paid h2 {
+  color: #2563eb;
+}
+
+/* =====================================
+   PAID STATUS
+===================================== */
+
+.payroll-status.paid {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+/* =====================================
+   MARK AS PAID BUTTON
+===================================== */
+
+.payroll-pay-btn {
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.payroll-pay-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* =====================================
+   VIEW PAYMENT DETAILS BUTTON
+===================================== */
+
+.payroll-view-btn {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.payroll-view-btn:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+/* =====================================
+   PAYMENT FORM CARD
+===================================== */
+
+.payroll-payment-card {
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-top: 4px solid #2563eb;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.payroll-payment-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 24px;
+}
+
+.payroll-payment-card h2 svg {
+  color: #2563eb;
+}
+
+/* =====================================
+   PAYMENT EMPLOYEE SUMMARY
+===================================== */
+
+.payroll-payment-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.payroll-payment-summary > div {
+  min-width: 0;
+  padding: 10px;
+}
+
+.payroll-payment-summary > div:not(:last-child) {
+  border-right: 1px solid #e2e8f0;
+}
+
+.payroll-payment-summary span {
+  display: block;
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.payroll-payment-summary h3 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================
+   PAYMENT INFORMATION MESSAGE
+===================================== */
+
+.payroll-payment-note {
+  padding: 14px 16px;
+  margin: 0 0 24px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #2563eb;
+  border-radius: 6px;
+  color: #1e40af;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   PAYMENT FORM INPUTS
+===================================== */
+
+.payroll-payment-card .payroll-form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.payroll-payment-card input,
+.payroll-payment-card select {
+  width: 100%;
+  height: 44px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.payroll-payment-card input:focus,
+.payroll-payment-card select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* =====================================
+   PAYMENT DETAILS DISPLAY
+===================================== */
+
+.payroll-payment-card .payroll-form-group > span {
+  display: block;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================
+   PAYMENT FORM ACTIONS
+===================================== */
+
+.payroll-payment-card .payroll-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.payroll-payment-card .payroll-form-actions button {
+  min-width: 120px;
+}
+
+/* =====================================
+   PAYROLL TABLE
+===================================== */
+
+.payroll-table {
+  min-width: 1350px;
+}
+
+.payroll-table td:last-child {
+  min-width: 145px;
+}
+
+/* =====================================
+   DISABLED FILTERS AND INPUTS
+===================================== */
+
+.payroll-page select:disabled,
+.payroll-page input:disabled,
+.payroll-page textarea:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1200px) {
+
+  .payroll-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .payroll-payment-card .payroll-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .payroll-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .payroll-payment-card {
+    padding: 16px;
+  }
+
+  .payroll-payment-summary {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .payroll-payment-summary > div:not(:last-child) {
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .payroll-payment-summary h3 {
+    font-size: 20px;
+  }
+
+  .payroll-payment-card .payroll-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .payroll-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .payroll-payment-card .payroll-form-actions {
+    flex-direction: column;
+  }
+
+  .payroll-payment-card .payroll-form-actions button {
+    width: 100%;
+  }
+
+}

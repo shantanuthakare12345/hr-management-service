@@ -1,0 +1,425 @@
+
+/* =====================================
+   EMPLOYEE MANAGEMENT PAGE
+===================================== */
+
+.employees-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  padding: 0;
+  background: #f5f7fb;
+}
+
+/* =====================================
+   PAGE HEADER
+===================================== */
+
+.employees-header h1 {
+  margin: 0 0 8px;
+  color: #172554;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.employees-header p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* =====================================
+   EMPLOYEE CONTENT CONTAINER
+===================================== */
+
+.employees-content {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  min-width: 0;
+}
+
+/* =====================================
+   SEARCH TOOLBAR
+===================================== */
+
+.employees-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.employees-toolbar input {
+  width: 300px;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #334155;
+  background: #ffffff;
+  outline: none;
+}
+
+.employees-toolbar input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* =====================================
+   EMPLOYEE TABLE
+===================================== */
+
+.employees-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.employees-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.employees-table th {
+  padding: 14px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.employees-table td {
+  padding: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #475569;
+  font-size: 14px;
+}
+
+.employees-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* =====================================
+   EMPLOYEE STATUS BADGES
+===================================== */
+
+.employee-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employee-status.active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.employee-status.inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* =====================================
+   EMPTY AND ERROR STATES
+===================================== */
+
+.employees-empty {
+  text-align: center;
+  padding: 30px !important;
+  color: #64748b;
+}
+
+.employees-error {
+  color: #dc2626;
+  font-size: 14px;
+}
+
+/* =====================================
+   PAGINATION
+===================================== */
+
+.employees-pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.employees-pagination button {
+  padding: 9px 15px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.employees-pagination button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.employees-pagination button:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.employees-pagination span {
+  color: #475569;
+  font-size: 14px;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+/* Tablet */
+
+@media (max-width: 992px) {
+  .employees-content {
+    padding: 20px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  .employees-header h1 {
+    font-size: 24px;
+  }
+
+  .employees-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .employees-toolbar input {
+    width: 100%;
+  }
+
+  .employees-pagination {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+/* Small Mobile */
+
+@media (max-width: 480px) {
+  .employees-content {
+    padding: 15px;
+    margin-top: 20px;
+  }
+
+  .employees-table th,
+  .employees-table td {
+    padding: 10px;
+    font-size: 12px;
+  }
+}
+
+
+/* =====================================
+   ADD EMPLOYEE FORM
+===================================== */
+
+.employee-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.employee-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.employee-form-grid input,
+.employee-form-grid select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  outline: none;
+}
+
+.employee-form-grid input:focus,
+.employee-form-grid select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.employee-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.employee-form-actions button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.employee-form-actions button:first-child {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.employee-form-actions button:last-child {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.employee-form-actions button:last-child:hover {
+  background: #1d4ed8;
+}
+
+.employee-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   FORM RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+  .employee-form-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .employee-form-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .employee-form-actions button {
+    width: 100%;
+  }
+}
+
+
+
+/* =====================================
+   ADD EMPLOYEE BUTTON
+===================================== */
+
+.add-employee-btn {
+  padding: 12px 20px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.add-employee-btn:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 768px) {
+  .add-employee-btn {
+    width: 100%;
+  }
+}
+
+
+/* =====================================
+   EMPLOYEE ACTION BUTTONS
+===================================== */
+
+.employee-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.activate-employee-btn,
+.deactivate-employee-btn {
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* ACTIVATE */
+
+.activate-employee-btn {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.activate-employee-btn:hover {
+  background: #059669;
+  color: white;
+}
+
+/* DEACTIVATE */
+
+.deactivate-employee-btn {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.deactivate-employee-btn:hover {
+  background: #dc2626;
+  color: white;
+}
+
+/* DISABLED BUTTONS */
+
+.employee-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* =====================================
+   TOTAL MATCHING EMPLOYEES
+===================================== */
+
+.employees-count {
+  margin: 0 0 16px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+}

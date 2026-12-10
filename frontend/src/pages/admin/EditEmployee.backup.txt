@@ -1,0 +1,383 @@
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { useNavigate } from "react-router-dom";
+
+import {
+  getEmployees,
+  changeEmployeeStatus,
+  type Employee,
+  type EmployeeStatusFilter,
+} from "../../api/employees";
+
+import "./Employees.css";
+
+export default function Employees() {
+  const navigate = useNavigate();
+
+  /* =====================================
+     STATES
+  ===================================== */
+
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalEmployees, setTotalEmployees] = useState(0);
+
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  const [statusFilter, setStatusFilter] =
+    useState<EmployeeStatusFilter>("all");
+
+  const [updatingId, setUpdatingId] =
+    useState<number | null>(null);
+
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const requestIdRef = useRef(0);
+
+  /* =====================================
+     DEBOUNCE SEARCH
+  ===================================== */
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  /* =====================================
+     LOAD EMPLOYEES FROM BACKEND
+  ===================================== */
+
+  useEffect(() => {
+    let cancelled = false;
+    const requestId = ++requestIdRef.current;
+
+    const loadEmployees = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const result = await getEmployees(
+          page,
+          10,
+          debouncedSearch,
+          statusFilter
+        );
+
+        if (
+          cancelled ||
+          requestId !== requestIdRef.current
+        ) {
+          return;
+        }
+
+        setEmployees(result.employees);
+        setTotalPages(result.total_pages);
+        setTotalEmployees(result.total_employees);
+      } catch (err) {
+        if (
+          cancelled ||
+          requestId !== requestIdRef.current
+        ) {
+          return;
+        }
+
+        console.error("Employee API error:", err);
+        setError("Failed to load employees.");
+        setEmployees([]);
+      } finally {
+        if (
+          !cancelled &&
+          requestId === requestIdRef.current
+        ) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadEmployees();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [page, debouncedSearch, statusFilter, refreshKey]);
+
+  /* =====================================
+     ADD EMPLOYEE
+  ===================================== */
+
+  const handleAddEmployee = () => {
+    navigate("/admin/employees/add");
+  };
+
+  /* =====================================
+     EDIT EMPLOYEE
+  ===================================== */
+
+  const handleEditEmployee = (employeeId: number) => {
+    navigate(`/admin/employees/edit/${employeeId}`);
+  };
+
+  /* =====================================
+     ACTIVATE / DEACTIVATE
+  ===================================== */
+
+  const handleChangeStatus = useCallback(
+    async (employee: Employee) => {
+      const newStatus = !employee.is_active;
+      const action = newStatus ? "activate" : "deactivate";
+
+      const confirmed = window.confirm(
+        `Are you sure you want to ${action} ` +
+        `${employee.first_name} ${employee.last_name}?`
+      );
+
+      if (!confirmed) return;
+
+      setUpdatingId(employee.id);
+      setError("");
+
+      try {
+        await changeEmployeeStatus(employee.id, newStatus);
+        setRefreshKey((previous) => previous + 1);
+      } catch (err) {
+        console.error("Employee status update error:", err);
+        setError(
+          `Failed to ${action} employee. Please try again.`
+        );
+      } finally {
+        setUpdatingId(null);
+      }
+    },
+    []
+  );
+
+  /* =====================================
+     SEARCH AND FILTER
+  ===================================== */
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const handleStatusFilterChange = (
+    value: EmployeeStatusFilter
+  ) => {
+    setStatusFilter(value);
+    setPage(1);
+  };
+
+  /* =====================================
+     RENDER
+  ===================================== */
+
+  return (
+    <div className="employees-page">
+      <div className="employees-header">
+        <div>
+          <h1>Employee Management</h1>
+          <p>View and manage employee records</p>
+        </div>
+      </div>
+
+      <div className="employees-content">
+        {/* TOOLBAR */}
+        <div className="employees-toolbar">
+          <input
+            type="text"
+            placeholder="Search employees..."
+            aria-label="Search employees"
+            value={search}
+            onChange={(e) =>
+              handleSearchChange(e.target.value)
+            }
+          />
+
+          <select
+            className="employee-status-filter"
+            value={statusFilter}
+            onChange={(e) =>
+              handleStatusFilterChange(
+                e.target.value as EmployeeStatusFilter
+              )
+            }
+            aria-label="Filter employees by status"
+          >
+            <option value="all">All Employees</option>
+            <option value="active">Active Employees</option>
+            <option value="inactive">Inactive Employees</option>
+          </select>
+
+          <button
+            type="button"
+            className="add-employee-btn"
+            onClick={handleAddEmployee}
+          >
+            + Add Employee
+          </button>
+        </div>
+
+        {/* EMPLOYEE COUNT */}
+        {!loading && !error && (
+          <p className="employees-count">
+            Total matching employees: {totalEmployees}
+          </p>
+        )}
+
+        {loading && <p>Loading employees...</p>}
+
+        {error && (
+          <p className="employees-error">{error}</p>
+        )}
+
+        {/* EMPLOYEE TABLE */}
+        {!loading && (
+          <>
+            <div className="employees-table-wrapper">
+              <table className="employees-table">
+                <thead>
+                  <tr>
+                    <th>Employee Code</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {employees.map((employee) => (
+                    <tr key={employee.id}>
+                      <td>{employee.employee_code}</td>
+
+                      <td>
+                        {employee.first_name}{" "}
+                        {employee.last_name}
+                      </td>
+
+                      <td>{employee.email}</td>
+
+                      <td>
+                        {employee.department_name ?? "-"}
+                      </td>
+
+                      <td>
+                        {employee.designation ?? "-"}
+                      </td>
+
+                      <td>
+                        <span
+                          className={
+                            employee.is_active
+                              ? "employee-status active"
+                              : "employee-status inactive"
+                          }
+                        >
+                          {employee.is_active
+                            ? "Active"
+                            : "Inactive"}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="employee-actions">
+                          <button
+                            type="button"
+                            className="edit-employee-btn"
+                            onClick={() =>
+                              handleEditEmployee(employee.id)
+                            }
+                            disabled={updatingId !== null}
+                          >
+                            ✎ Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            className={
+                              employee.is_active
+                                ? "deactivate-employee-btn"
+                                : "activate-employee-btn"
+                            }
+                            onClick={() =>
+                              handleChangeStatus(employee)
+                            }
+                            disabled={updatingId !== null}
+                          >
+                            {updatingId === employee.id
+                              ? "Updating..."
+                              : employee.is_active
+                              ? "Deactivate"
+                              : "Activate"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {employees.length === 0 && !error && (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="employees-empty"
+                      >
+                        No employees found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* PAGINATION */}
+            <div className="employees-pagination">
+              <button
+                type="button"
+                disabled={page <= 1 || loading}
+                onClick={() =>
+                  setPage((previous) => previous - 1)
+                }
+              >
+                Previous
+              </button>
+
+              <span>
+                Page {page} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={
+                  loading ||
+                  totalPages === 0 ||
+                  page >= totalPages
+                }
+                onClick={() =>
+                  setPage((previous) => previous + 1)
+                }
+              >
+                Next
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
