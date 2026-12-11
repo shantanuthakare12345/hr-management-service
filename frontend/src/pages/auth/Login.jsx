@@ -79,7 +79,7 @@ export default function Login() {
         </div>
 
         <div className="login-heading">
-          <h2>Welcome back</h2>
+          {/* <h2>Welcome back</h2> */}
           <p>Sign in to access your dashboard</p>
         </div>
 

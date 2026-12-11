@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -30,8 +29,10 @@ router = APIRouter(
 
 def get_db():
     db = SessionLocal()
+
     try:
         yield db
+
     finally:
         db.close()
 
@@ -44,6 +45,7 @@ def validate_department(
     department_id: int | None,
     db: Session
 ):
+
     if department_id is None:
         return
 
@@ -74,6 +76,7 @@ def validate_user_link(
 ):
 
     # Check whether the user exists
+
     user = (
         db.query(User)
         .filter(User.id == user_id)
@@ -87,6 +90,7 @@ def validate_user_link(
         )
 
     # Check user role
+
     if user.role != "EMPLOYEE":
         raise HTTPException(
             status_code=400,
@@ -94,6 +98,7 @@ def validate_user_link(
         )
 
     # Check whether the account is active
+
     if not user.is_active:
         raise HTTPException(
             status_code=400,
@@ -101,6 +106,7 @@ def validate_user_link(
         )
 
     # Check whether the user is already linked
+
     existing_link = (
         db.query(Employee)
         .filter(
@@ -121,6 +127,85 @@ def validate_user_link(
 
 
 # =====================================
+# NEW: GET LOGGED-IN EMPLOYEE PROFILE
+# =====================================
+
+@router.get("/me")
+def get_my_profile(
+    db: Session = Depends(get_db),
+    current_user=Depends(
+        require_role("EMPLOYEE")
+    )
+):
+
+    # Find employee linked to logged-in user
+
+    employee = (
+        db.query(Employee)
+        .filter(
+            Employee.user_id == current_user.id,
+            Employee.is_active == True
+        )
+        .first()
+    )
+
+    if not employee:
+        raise HTTPException(
+            status_code=404,
+            detail="Active employee profile not found"
+        )
+
+    # Get employee department
+
+    department = None
+
+    if employee.department_id is not None:
+
+        department = (
+            db.query(Department)
+            .filter(
+                Department.id == employee.department_id
+            )
+            .first()
+        )
+
+    # Generate employee full name
+
+    full_name = " ".join(
+        filter(
+            None,
+            [
+                employee.first_name,
+                employee.last_name
+            ]
+        )
+    )
+
+    # Return employee profile information
+
+    return {
+        "id": employee.id,
+        "employee_code": employee.employee_code,
+        "name": full_name,
+        "first_name": employee.first_name,
+        "last_name": employee.last_name,
+        "email": employee.email,
+        "phone": employee.phone,
+        "designation": employee.designation,
+        "department_id": employee.department_id,
+
+        "department": (
+            department.name
+            if department
+            else None
+        ),
+
+        "joining_date": employee.joining_date,
+        "is_active": employee.is_active
+    }
+
+
+# =====================================
 # CREATE EMPLOYEE
 # =====================================
 
@@ -137,6 +222,7 @@ def create_employee(
 ):
 
     # Check duplicate employee code
+
     existing_employee = (
         db.query(Employee)
         .filter(
@@ -153,6 +239,7 @@ def create_employee(
         )
 
     # Check duplicate email
+
     existing_email = (
         db.query(Employee)
         .filter(
@@ -168,12 +255,14 @@ def create_employee(
         )
 
     # Validate department
+
     validate_department(
         employee_data.department_id,
         db
     )
 
     # Create employee
+
     new_employee = Employee(
         employee_code=employee_data.employee_code,
         first_name=employee_data.first_name,
@@ -190,8 +279,11 @@ def create_employee(
 
     try:
         db.commit()
+
     except IntegrityError:
+
         db.rollback()
+
         raise HTTPException(
             status_code=409,
             detail="Employee code or email already exists"
@@ -205,9 +297,6 @@ def create_employee(
 # =====================================
 # GET EMPLOYEES WITH SEARCH,
 # FILTERS AND PAGINATION
-#
-# UPDATED:
-# SUPPORTS ACTIVE / INACTIVE FILTER
 # =====================================
 
 @router.get(
@@ -220,17 +309,15 @@ def get_employees(
     search: str | None = None,
     department_id: int | None = None,
     designation: str | None = None,
-
-    # NEW: Optional employee status filter
     is_active: bool | None = None,
 
     db: Session = Depends(get_db),
+
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
 ):
 
-    # Get all employees initially
     query = db.query(Employee)
 
     # =====================================
@@ -238,6 +325,7 @@ def get_employees(
     # =====================================
 
     if search:
+
         search_term = f"%{search}%"
 
         query = query.filter(
@@ -252,6 +340,7 @@ def get_employees(
     # =====================================
 
     if department_id is not None:
+
         query = query.filter(
             Employee.department_id == department_id
         )
@@ -261,6 +350,7 @@ def get_employees(
     # =====================================
 
     if designation:
+
         query = query.filter(
             Employee.designation.ilike(
                 f"%{designation}%"
@@ -268,10 +358,11 @@ def get_employees(
         )
 
     # =====================================
-    # NEW: FILTER BY ACTIVE / INACTIVE
+    # FILTER BY ACTIVE / INACTIVE
     # =====================================
 
     if is_active is not None:
+
         query = query.filter(
             Employee.is_active == is_active
         )
@@ -315,8 +406,6 @@ def get_employees(
 
 # =====================================
 # UPDATE EMPLOYEE
-#
-# SUPPORTS ACTIVE + INACTIVE EMPLOYEES
 # =====================================
 
 @router.put(
@@ -326,13 +415,16 @@ def get_employees(
 def update_employee(
     employee_id: int,
     employee_data: EmployeeUpdate,
+
     db: Session = Depends(get_db),
+
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
 ):
 
-    # Find employee regardless of active status
+    # Find employee
+
     employee = (
         db.query(Employee)
         .filter(
@@ -348,6 +440,7 @@ def update_employee(
         )
 
     # Update only supplied fields
+
     update_data = employee_data.model_dump(
         exclude_unset=True
     )
@@ -360,6 +453,7 @@ def update_employee(
         "user_id" in update_data
         and update_data["user_id"] is not None
     ):
+
         validate_user_link(
             user_id=update_data["user_id"],
             employee_id=employee_id,
@@ -371,6 +465,7 @@ def update_employee(
     # =====================================
 
     if "email" in update_data and update_data["email"]:
+
         existing_email = (
             db.query(Employee)
             .filter(
@@ -391,6 +486,7 @@ def update_employee(
     # =====================================
 
     if "department_id" in update_data:
+
         validate_department(
             update_data["department_id"],
             db
@@ -401,6 +497,7 @@ def update_employee(
     # =====================================
 
     for field, value in update_data.items():
+
         setattr(employee, field, value)
 
     # =====================================
@@ -408,8 +505,11 @@ def update_employee(
     # =====================================
 
     try:
+
         db.commit()
+
     except IntegrityError:
+
         db.rollback()
 
         raise HTTPException(
@@ -427,8 +527,6 @@ def update_employee(
 
 # =====================================
 # GET EMPLOYEE BY ID
-#
-# SUPPORTS ACTIVE + INACTIVE EMPLOYEES
 # =====================================
 
 @router.get(
@@ -437,7 +535,9 @@ def update_employee(
 )
 def get_employee(
     employee_id: int,
+
     db: Session = Depends(get_db),
+
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
@@ -452,6 +552,7 @@ def get_employee(
     )
 
     if not employee:
+
         raise HTTPException(
             status_code=404,
             detail="Employee not found"
@@ -462,14 +563,14 @@ def get_employee(
 
 # =====================================
 # DELETE EMPLOYEE (SOFT DELETE)
-#
-# EXISTING FUNCTIONALITY PRESERVED
 # =====================================
 
 @router.delete("/{employee_id}")
 def delete_employee(
     employee_id: int,
+
     db: Session = Depends(get_db),
+
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
@@ -484,18 +585,21 @@ def delete_employee(
     )
 
     if not employee:
+
         raise HTTPException(
             status_code=404,
             detail="Employee not found"
         )
 
     if not employee.is_active:
+
         raise HTTPException(
             status_code=400,
             detail="Employee is already inactive"
         )
 
     # Soft delete
+
     employee.is_active = False
 
     db.commit()
