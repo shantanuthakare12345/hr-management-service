@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import {
-  useNavigate,
-  useLocation,
-} from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import {
   Home,
@@ -20,7 +17,6 @@ import {
   ChevronDown,
   Download,
   X,
-  Camera,
   FileText,
   CalendarPlus,
   CalendarRange,
@@ -30,7 +26,15 @@ import {
   CheckCircle,
 } from "lucide-react";
 
-import api from "../../api/axios";
+import EmployeeProfile from "./EmployeeProfile";
+
+import {
+  getMyProfile,
+  uploadProfilePhoto,
+  getProfilePhoto,
+  deleteProfilePhoto,
+  updateBirthdaySettings,
+} from "../../api/employeeProfile";
 
 import {
   checkIn,
@@ -38,13 +42,9 @@ import {
   getMyAttendance,
 } from "../../api/attendance";
 
-import {
-  getMyLeaveBalances,
-} from "../../api/leaveBalances";
+import { getMyLeaveBalances } from "../../api/leaveBalances";
 
-import {
-  getMyLeaves,
-} from "../../api/leaves";
+import { getMyLeaves } from "../../api/leaves";
 
 import {
   getMyPayrolls,
@@ -53,18 +53,20 @@ import {
 
 import "./EmployeeDashboard.css";
 
-/* =====================================
-   COMPANY CONFIGURATION
-===================================== */
+
+// =====================================
+// COMPANY CONFIGURATION
+// =====================================
 
 const company = {
   name: "ABC Technologies",
   subtitle: "xyz Management",
 };
 
-/* =====================================
-   DATE FORMAT
-===================================== */
+
+// =====================================
+// DATE FORMAT
+// =====================================
 
 const dateKey = (date) => {
   return (
@@ -74,9 +76,10 @@ const dateKey = (date) => {
   );
 };
 
-/* =====================================
-   TIME FORMAT
-===================================== */
+
+// =====================================
+// TIME FORMAT
+// =====================================
 
 const formatTime = (value) => {
   if (!value) return "--:--";
@@ -88,9 +91,10 @@ const formatTime = (value) => {
   });
 };
 
-/* =====================================
-   CURRENCY FORMAT
-===================================== */
+
+// =====================================
+// CURRENCY FORMAT
+// =====================================
 
 const formatCurrency = (value) => {
   return Number(value || 0).toLocaleString("en-IN", {
@@ -100,9 +104,10 @@ const formatCurrency = (value) => {
   });
 };
 
-/* =====================================
-   FORMAT LABEL
-===================================== */
+
+// =====================================
+// FORMAT LABEL
+// =====================================
 
 const formatLabel = (value) => {
   return String(value || "")
@@ -113,9 +118,10 @@ const formatLabel = (value) => {
     );
 };
 
-/* =====================================
-   CALENDAR STATUS
-===================================== */
+
+// =====================================
+// CALENDAR STATUS
+// =====================================
 
 const statusInfo = {
   present: ["P", "Present"],
@@ -131,9 +137,10 @@ const statusInfo = {
   holiday: ["H", "Holiday"],
 };
 
-/* =====================================
-   SIDEBAR NAVIGATION
-===================================== */
+
+// =====================================
+// SIDEBAR NAVIGATION
+// =====================================
 
 const navigation = [
   ["dashboard", "Dashboard", Home],
@@ -146,9 +153,10 @@ const navigation = [
   ["settings", "Settings", Settings],
 ];
 
-/* =====================================
-   COMPANY LOGO
-===================================== */
+
+// =====================================
+// COMPANY LOGO
+// =====================================
 
 function CompanyLogo() {
   return (
@@ -191,20 +199,23 @@ function CompanyLogo() {
   );
 }
 
-/* =====================================
-   EMPLOYEE DASHBOARD
-===================================== */
+
+// =====================================
+// EMPLOYEE DASHBOARD
+// =====================================
 
 export default function EmployeeDashboard() {
+
   const navigate = useNavigate();
   const location = useLocation();
 
   const now = new Date();
   const today = dateKey(now);
 
-  /* =====================================
-     STATE MANAGEMENT
-  ===================================== */
+
+  // =====================================
+  // STATE MANAGEMENT
+  // =====================================
 
   const [view, setView] = useState(
     location.state?.view || "dashboard"
@@ -219,32 +230,57 @@ export default function EmployeeDashboard() {
   const [leaves, setLeaves] = useState([]);
   const [payrolls, setPayrolls] = useState([]);
 
+
+  // Employee profile
+
   const [profile, setProfile] = useState(null);
   const [photo, setPhoto] = useState(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoLoading, setPhotoLoading] = useState(false);
+  const [profileError, setProfileError] = useState("");
+  const [birthdayBusy, setBirthdayBusy] = useState(false);
+  const [photoVersion, setPhotoVersion] = useState(0);
+
+  const profileActionLock = useRef(false);
+
+
+  // Attendance
 
   const [selectedDate, setSelectedDate] = useState(null);
-
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
 
+
+  // Messages
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
   const [failed, setFailed] = useState([]);
+
+
+  // Attendance history
 
   const [historyCount, setHistoryCount] = useState(20);
 
+
+  // Profile dropdown
+
   const [profileMenu, setProfileMenu] = useState(false);
+
+
+  // References
 
   const dialog = useRef(null);
   const photoInput = useRef(null);
   const actionLock = useRef(false);
 
-  /* =====================================
-     LOAD DASHBOARD DATA
-  ===================================== */
+
+  // =====================================
+  // LOAD DASHBOARD DATA
+  // =====================================
 
   useEffect(() => {
+
     let active = true;
 
     Promise.allSettled([
@@ -252,8 +288,9 @@ export default function EmployeeDashboard() {
       getMyLeaveBalances(),
       getMyLeaves(),
       getMyPayrolls(),
-      api.get("/employees/me").then((res) => res.data),
+      getMyProfile(),
     ]).then((results) => {
+
       if (!active) return;
 
       const setters = [
@@ -265,48 +302,126 @@ export default function EmployeeDashboard() {
       ];
 
       results.forEach((result, index) => {
+
         if (result.status === "fulfilled") {
           setters[index](result.value);
         }
+
       });
 
       setFailed(
         results.flatMap((result, index) =>
-          result.status === "rejected" ? [index] : []
+          result.status === "rejected"
+            ? [index]
+            : []
         )
       );
 
       setLoading(false);
+
     });
 
     return () => {
       active = false;
     };
+
   }, []);
 
-  /* =====================================
-     LOAD PROFILE PHOTO
-  ===================================== */
+
+  // =====================================
+  // LOAD PROFILE PHOTO FROM BACKEND
+  // =====================================
 
   useEffect(() => {
-    if (profile?.id) {
-      try {
-        setPhoto(
-          localStorage.getItem(
-            `employee-photo-${profile.id}`
-          )
-        );
-      } catch {
-        setPhoto(null);
-      }
+
+    let active = true;
+    let objectUrl = null;
+
+    setPhoto(null);
+    setPhotoLoading(false);
+
+    if (profile?.id && profile?.profile_photo) {
+
+      setPhotoLoading(true);
+
+      getProfilePhoto()
+
+        .then((blob) => {
+
+          if (!active) return;
+
+          if (!(blob instanceof Blob) || blob.size === 0) {
+
+            throw new Error(
+              "Invalid profile photo returned by server."
+            );
+
+          }
+
+          if (!blob.type.startsWith("image/")) {
+
+            throw new Error(
+              "The server did not return a valid image."
+            );
+
+          }
+
+          objectUrl = URL.createObjectURL(blob);
+
+          setPhoto(objectUrl);
+
+        })
+
+        .catch((err) => {
+
+          console.error(
+            "Profile photo loading failed:",
+            err
+          );
+
+          if (active) {
+
+            setProfileError(
+              "Unable to load profile photo. Please try again."
+            );
+
+          }
+
+        })
+
+        .finally(() => {
+
+          if (active) {
+            setPhotoLoading(false);
+          }
+
+        });
+
     }
-  }, [profile]);
 
-  /* =====================================
-     SUCCESS MESSAGE AUTO HIDE
-  ===================================== */
+    return () => {
+
+      active = false;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+
+    };
+
+  }, [
+    profile?.id,
+    profile?.profile_photo,
+    photoVersion,
+  ]);
+
+
+  // =====================================
+  // SUCCESS MESSAGE AUTO HIDE
+  // =====================================
 
   useEffect(() => {
+
     if (!message) return;
 
     const timeout = setTimeout(() => {
@@ -314,29 +429,39 @@ export default function EmployeeDashboard() {
     }, 4000);
 
     return () => clearTimeout(timeout);
+
   }, [message]);
 
-  /* =====================================
-     ATTENDANCE POPUP
-  ===================================== */
+
+  // =====================================
+  // ATTENDANCE POPUP
+  // =====================================
 
   useEffect(() => {
+
     const modal = dialog.current;
 
-    if (selectedDate && modal && !modal.open) {
+    if (
+      selectedDate &&
+      modal &&
+      !modal.open
+    ) {
       modal.showModal();
     }
 
     if (!selectedDate && modal?.open) {
       modal.close();
     }
+
   }, [selectedDate]);
 
-  /* =====================================
-     CALENDAR ATTENDANCE STATUS
-  ===================================== */
+
+  // =====================================
+  // CALENDAR ATTENDANCE STATUS
+  // =====================================
 
   const getAttendanceStatus = (date) => {
+
     const key = dateKey(date);
 
     const record = records.find(
@@ -344,8 +469,13 @@ export default function EmployeeDashboard() {
     );
 
     if (record) {
+
       if (record.check_in && !record.check_out) {
-        return key === today ? "working" : "missing";
+
+        return key === today
+          ? "working"
+          : "missing";
+
       }
 
       if (record.check_out && !record.check_in) {
@@ -356,29 +486,18 @@ export default function EmployeeDashboard() {
         record.status || ""
       ).toUpperCase();
 
-      if (status === "PRESENT") {
-        return "present";
-      }
+      if (status === "PRESENT") return "present";
 
-      if (status === "ABSENT") {
-        return "absent";
-      }
+      if (status === "ABSENT") return "absent";
 
-      if (status === "HALF_DAY") {
-        return "half";
-      }
+      if (status === "HALF_DAY") return "half";
 
-      if (status === "HOLIDAY") {
-        return "holiday";
-      }
+      if (status === "HOLIDAY") return "holiday";
 
-      if (status === "WEEKLY_OFF") {
-        return "weekend";
-      }
+      if (status === "WEEKLY_OFF") return "weekend";
 
-      if (status === "LEAVE") {
-        return "leave";
-      }
+      if (status === "LEAVE") return "leave";
+
     }
 
     const approvedLeave = leaves.some(
@@ -404,11 +523,13 @@ export default function EmployeeDashboard() {
     }
 
     return "empty";
+
   };
 
-  /* =====================================
-     CALENDAR CALCULATIONS
-  ===================================== */
+
+  // =====================================
+  // CALENDAR CALCULATIONS
+  // =====================================
 
   const firstDay = (month.getDay() + 6) % 7;
 
@@ -423,11 +544,13 @@ export default function EmployeeDashboard() {
       record.attendance_date === selectedDate
   );
 
-  /* =====================================
-     MONTH NAVIGATION
-  ===================================== */
+
+  // =====================================
+  // MONTH NAVIGATION
+  // =====================================
 
   const previousMonth = () => {
+
     setMonth(
       (previous) =>
         new Date(
@@ -436,9 +559,11 @@ export default function EmployeeDashboard() {
           1
         )
     );
+
   };
 
   const nextMonth = () => {
+
     setMonth(
       (previous) =>
         new Date(
@@ -447,47 +572,57 @@ export default function EmployeeDashboard() {
           1
         )
     );
+
   };
 
-  /* =====================================
-     LATEST SALARY
-  ===================================== */
+
+  // =====================================
+  // LATEST SALARY
+  // =====================================
 
   const latestSalary = payrolls
+
     .filter((record) =>
       ["APPROVED", "PAID"].includes(record.status)
     )
+
     .sort(
       (a, b) =>
         b.payroll_year - a.payroll_year ||
         b.payroll_month - a.payroll_month
     )[0];
 
-  /* =====================================
-     LEAVE BALANCES
-  ===================================== */
+
+  // =====================================
+  // LEAVE BALANCES
+  // =====================================
 
   const currentBalances = balances.filter(
     (balance) =>
       Number(balance.year) === now.getFullYear()
   );
 
-  /* =====================================
-     ATTENDANCE POPUP CLOSE
-  ===================================== */
+
+  // =====================================
+  // ATTENDANCE POPUP CLOSE
+  // =====================================
 
   const closePopup = () => {
+
     if (actionLock.current) return;
 
     setSelectedDate(null);
     setError("");
+
   };
 
-  /* =====================================
-     CHECK IN AND CHECK OUT
-  ===================================== */
+
+  // =====================================
+  // CHECK IN AND CHECK OUT
+  // =====================================
 
   const handleAttendance = async (action) => {
+
     if (
       actionLock.current ||
       selectedDate !== today ||
@@ -521,12 +656,14 @@ export default function EmployeeDashboard() {
     setMessage("");
 
     try {
+
       const record =
         action === "in"
           ? await checkIn()
           : await checkOut();
 
       setRecords((previous) => [
+
         record,
 
         ...previous.filter(
@@ -534,6 +671,7 @@ export default function EmployeeDashboard() {
             item.attendance_date !==
             record.attendance_date
         ),
+
       ]);
 
       setMessage(
@@ -542,10 +680,10 @@ export default function EmployeeDashboard() {
           : "Checked out successfully!"
       );
 
-      // Automatically close attendance popup
-
       setSelectedDate(null);
+
     } catch (err) {
+
       const detail = err.response?.data?.detail;
 
       setError(
@@ -553,20 +691,66 @@ export default function EmployeeDashboard() {
           ? detail
           : "Unable to update attendance."
       );
+
     } finally {
+
       actionLock.current = false;
+
       setProcessing(false);
+
     }
+
   };
 
-  /* =====================================
-     PROFILE PHOTO UPLOAD
-  ===================================== */
 
-  const handlePhotoUpload = (event) => {
+  // =====================================
+  // PROFILE API ERROR HANDLING
+  // =====================================
+
+  const getProfileError = (err, fallback) => {
+
+    const detail = err.response?.data?.detail;
+
+    if (typeof detail === "string") {
+      return detail;
+    }
+
+    if (Array.isArray(detail)) {
+
+      return detail
+        .map((item) => item.msg)
+        .join(". ");
+
+    }
+
+    return fallback;
+
+  };
+
+
+  // =====================================
+  // PROFILE PHOTO UPLOAD
+  // ONLY ONE FUNCTION DECLARATION
+  // =====================================
+
+  const handlePhotoUpload = async (event) => {
+
     const file = event.target.files?.[0];
 
-    if (!file || !profile) return;
+    // Reset file input
+
+    event.target.value = "";
+
+    if (
+      !file ||
+      !profile ||
+      profileActionLock.current
+    ) {
+      return;
+    }
+
+    setProfileError("");
+    setMessage("");
 
     const allowedTypes = [
       "image/jpeg",
@@ -574,51 +758,302 @@ export default function EmployeeDashboard() {
       "image/webp",
     ];
 
-    if (
-      !allowedTypes.includes(file.type) ||
-      file.size > 1024 * 1024
-    ) {
-      setMessage(
-        "Select a JPG, PNG or WebP image under 1 MB."
+    if (!allowedTypes.includes(file.type)) {
+
+      setProfileError(
+        "Please select a JPG, PNG or WebP image."
       );
 
       return;
+
     }
 
-    const reader = new FileReader();
+    if (file.size === 0) {
 
-    reader.onload = () => {
-      try {
-        localStorage.setItem(
-          `employee-photo-${profile.id}`,
-          reader.result
+      setProfileError(
+        "Please select a valid image."
+      );
+
+      return;
+
+    }
+
+    profileActionLock.current = true;
+
+    setPhotoBusy(true);
+
+    try {
+
+      console.log("Selected profile photo:", {
+        type: file.type,
+        size: file.size,
+      });
+
+      // Compress and upload photo
+
+      const result = await uploadProfilePhoto(file);
+
+      if (!result?.profile_photo) {
+
+        throw new Error(
+          "Profile photo was not returned by the server."
         );
 
-        setPhoto(reader.result);
-
-        setMessage(
-          "Profile photo updated successfully."
-        );
-      } catch {
-        setMessage("Unable to save profile photo.");
       }
-    };
 
-    reader.readAsDataURL(file);
+      // Update profile state
 
-    event.target.value = "";
+      setProfile((previous) => ({
+
+        ...previous,
+
+        profile_photo: result.profile_photo,
+
+      }));
+
+      // Reload saved backend photo
+
+      setPhotoVersion(
+        (previous) => previous + 1
+      );
+
+      setMessage(
+        result.message ||
+        "Profile photo updated successfully."
+      );
+
+      console.log(
+        "Profile photo uploaded successfully."
+      );
+
+    } catch (err) {
+
+      console.error(
+        "Profile photo upload failed:",
+        err
+      );
+
+      setProfileError(
+
+        getProfileError(
+
+          err,
+
+          err.message ||
+          "Unable to upload profile photo."
+
+        )
+
+      );
+
+    } finally {
+
+      profileActionLock.current = false;
+
+      setPhotoBusy(false);
+
+    }
+
   };
 
-  /* =====================================
-     DOWNLOAD PAYSLIP
-  ===================================== */
+
+  // =====================================
+  // REMOVE PROFILE PHOTO
+  // =====================================
+
+  const handleRemovePhoto = async () => {
+
+    if (
+      !profile?.profile_photo ||
+      profileActionLock.current
+    ) {
+      return;
+    }
+
+    if (
+      !window.confirm(
+        "Remove your profile photo?"
+      )
+    ) {
+      return;
+    }
+
+    profileActionLock.current = true;
+
+    setPhotoBusy(true);
+    setProfileError("");
+    setMessage("");
+
+    try {
+
+      const result = await deleteProfilePhoto();
+
+      setPhoto(null);
+
+      setProfile((previous) => ({
+
+        ...previous,
+
+        profile_photo: null,
+
+      }));
+
+      setMessage(
+        result.message ||
+        "Profile photo removed successfully."
+      );
+
+    } catch (err) {
+
+      setProfileError(
+
+        getProfileError(
+          err,
+          "Unable to remove profile photo."
+        )
+
+      );
+
+    } finally {
+
+      profileActionLock.current = false;
+
+      setPhotoBusy(false);
+
+    }
+
+  };
+
+
+  // =====================================
+  // BIRTHDAY VISIBILITY SETTINGS
+  // =====================================
+
+  const handleBirthdaySettings = async (event) => {
+
+    const checked = event.target.checked;
+
+    if (
+      !profile ||
+      profileActionLock.current
+    ) {
+      return;
+    }
+
+    if (checked && !profile.date_of_birth) {
+
+      setProfileError(
+        "Please add your date of birth in My Profile."
+      );
+
+      return;
+
+    }
+
+    profileActionLock.current = true;
+
+    setBirthdayBusy(true);
+    setProfileError("");
+    setMessage("");
+
+    try {
+
+      const result = await updateBirthdaySettings(
+        checked
+      );
+
+      setProfile((previous) => ({
+
+        ...previous,
+
+        show_birthday: result.show_birthday,
+
+      }));
+
+      setMessage(
+        result.message ||
+        "Birthday settings saved."
+      );
+
+    } catch (err) {
+
+      setProfileError(
+
+        getProfileError(
+          err,
+          "Unable to update birthday settings."
+        )
+
+      );
+
+    } finally {
+
+      profileActionLock.current = false;
+
+      setBirthdayBusy(false);
+
+    }
+
+  };
+
+
+  // =====================================
+  // HANDLE UPDATED EMPLOYEE PROFILE
+  // INCLUDING DATE OF BIRTH
+  // =====================================
+
+  const handleProfileUpdated = (updatedProfile) => {
+
+    if (!updatedProfile) return;
+
+    setProfile((previous) => ({
+
+      ...previous,
+
+      first_name: updatedProfile.first_name,
+
+      last_name: updatedProfile.last_name,
+
+      name: updatedProfile.name,
+
+      personal_email: updatedProfile.personal_email,
+
+      phone: updatedProfile.phone,
+
+      date_of_birth: updatedProfile.date_of_birth,
+
+      show_birthday: updatedProfile.date_of_birth
+        ? previous?.show_birthday ??
+          updatedProfile.show_birthday
+        : false,
+
+      address: updatedProfile.address,
+
+      emergency_contact_name:
+        updatedProfile.emergency_contact_name,
+
+      emergency_contact_phone:
+        updatedProfile.emergency_contact_phone,
+
+    }));
+
+    setProfileError("");
+
+  };
+
+
+  // =====================================
+  // DOWNLOAD PAYSLIP
+  // =====================================
 
   const handleDownloadPayslip = async () => {
+
     if (!latestSalary || processing) return;
 
     setProcessing(true);
 
     try {
+
       await downloadPayslip(
         latestSalary.id,
         latestSalary.employee_id,
@@ -627,89 +1062,134 @@ export default function EmployeeDashboard() {
       );
 
       setMessage("Payslip download started.");
+
     } catch {
+
       setMessage("Unable to download payslip.");
+
     } finally {
+
       setProcessing(false);
+
     }
+
   };
 
-  /* =====================================
-     SIDEBAR NAVIGATION
-  ===================================== */
+
+  // =====================================
+  // SIDEBAR NAVIGATION
+  // =====================================
 
   const handleNavigation = (key) => {
+
     setProfileMenu(false);
 
     if (key === "salary") {
+
       navigate("/employee/salary");
+
       return;
+
     }
 
     setView(key);
+
   };
 
-  /* =====================================
-     LOGOUT
-  ===================================== */
+
+  // =====================================
+  // LOGOUT
+  // =====================================
 
   const handleLogout = () => {
+
     sessionStorage.removeItem("access_token");
+
     sessionStorage.removeItem("user");
 
     navigate("/login", {
       replace: true,
     });
+
   };
 
-  /* =====================================
-     PROFILE INITIALS
-  ===================================== */
+
+  // =====================================
+  // PROFILE INITIALS
+  // =====================================
 
   const initials = profile?.name
-    ?.split(/\s+/)
+
+    ?.trim()
+
+    .split(/\s+/)
+
     .map((word) => word[0])
+
     .slice(0, 2)
+
     .join("");
 
-  /* =====================================
-     PROFILE AVATAR
-  ===================================== */
+
+  // =====================================
+  // PROFILE AVATAR
+  // =====================================
 
   const renderAvatar = (small = false) => (
+
     <span
       className={`ed-avatar ${small ? "small" : ""}`}
     >
+
       {photo ? (
+
         <img
           src={photo}
           alt="Employee profile"
         />
+
       ) : (
+
         initials || <UserRound size={30} />
+
       )}
+
     </span>
+
   );
 
-  /* =====================================
-     PAGE TITLE
-  ===================================== */
+
+  // =====================================
+  // PAGE TITLES
+  // =====================================
 
   const pageTitles = {
+
     dashboard: "Employee Dashboard",
+
     profile: "My Profile",
+
     attendance: "My Attendance",
+
     leaves: "My Leaves",
+
+    salary: "My Salary",
+
     expenses: "My Expenses",
+
     holidays: "Holidays",
+
     settings: "Settings",
+
   };
 
-  /* =====================================
-     EMPLOYEE DASHBOARD UI
-  ===================================== */
+
+  // =====================================
+  // EMPLOYEE DASHBOARD UI
+  // =====================================
 
   return (
+
     <div className="ed-shell">
 
       {/* =================================
@@ -723,7 +1203,9 @@ export default function EmployeeDashboard() {
         <div className="ed-brand">
 
           <div className="ed-logo">
+
             <CompanyLogo />
+
           </div>
 
           <div className="ed-brand-text">
@@ -736,11 +1218,13 @@ export default function EmployeeDashboard() {
 
         </div>
 
+
         {/* SIDEBAR MENU */}
 
         <nav>
 
           {navigation.map(([key, name, Icon]) => (
+
             <button
               key={key}
               className={
@@ -752,23 +1236,27 @@ export default function EmployeeDashboard() {
                 handleNavigation(key)
               }
             >
+
               <Icon size={22} />
 
               <span>{name}</span>
 
             </button>
+
           ))}
 
         </nav>
 
         <div className="ed-sidebar-divider" />
 
-        {/* LOGOUT */}
+
+        {/* LOGOUT BUTTON */}
 
         <button
           className="ed-logout"
           onClick={handleLogout}
         >
+
           <LogOut size={21} />
 
           <span>Logout</span>
@@ -777,33 +1265,41 @@ export default function EmployeeDashboard() {
 
       </aside>
 
+
       {/* =================================
           MAIN CONTENT
       ================================= */}
 
       <main className="ed-main">
 
-        {/* HEADER */}
+        {/* =================================
+            HEADER
+        ================================= */}
 
         <header className="ed-header">
 
           <div>
 
             <h1>
+
               {pageTitles[view] ||
                 "Employee Dashboard"}
+
             </h1>
 
             <p>
+
               {now.toLocaleDateString("en-IN", {
                 weekday: "long",
                 day: "numeric",
                 month: "long",
                 year: "numeric",
               })}
+
             </p>
 
           </div>
+
 
           {/* HEADER RIGHT ACTIONS */}
 
@@ -818,8 +1314,13 @@ export default function EmployeeDashboard() {
                 )
               }
             >
+
               <Bell size={23} />
+
             </button>
+
+
+            {/* PROFILE DROPDOWN */}
 
             <div className="ed-profile-menu-wrapper">
 
@@ -831,6 +1332,7 @@ export default function EmployeeDashboard() {
                   setProfileMenu(!profileMenu)
                 }
               >
+
                 {renderAvatar(true)}
 
                 <ChevronDown size={17} />
@@ -838,6 +1340,7 @@ export default function EmployeeDashboard() {
               </button>
 
               {profileMenu && (
+
                 <div className="ed-profile-menu">
 
                   <button
@@ -845,8 +1348,11 @@ export default function EmployeeDashboard() {
                       handleNavigation("profile")
                     }
                   >
+
                     <UserRound size={17} />
+
                     My Profile
+
                   </button>
 
                   <button
@@ -854,16 +1360,23 @@ export default function EmployeeDashboard() {
                       handleNavigation("settings")
                     }
                   >
+
                     <Settings size={17} />
+
                     Settings
+
                   </button>
 
                   <button onClick={handleLogout}>
+
                     <LogOut size={17} />
+
                     Logout
+
                   </button>
 
                 </div>
+
               )}
 
             </div>
@@ -872,13 +1385,18 @@ export default function EmployeeDashboard() {
 
         </header>
 
-        {/* SUCCESS MESSAGE */}
+
+        {/* =================================
+            SUCCESS MESSAGE
+        ================================= */}
 
         {message && (
+
           <div
             className="ed-notice"
             role="status"
           >
+
             <CheckCircle size={20} />
 
             <span>{message}</span>
@@ -887,40 +1405,78 @@ export default function EmployeeDashboard() {
               aria-label="Close message"
               onClick={() => setMessage("")}
             >
+
               <X size={18} />
+
             </button>
 
           </div>
+
         )}
 
-        {/* API ERROR */}
+
+        {/* =================================
+            PROFILE ERROR
+        ================================= */}
+
+        {profileError && (
+
+          <div
+            className="ed-warning"
+            role="alert"
+          >
+
+            {profileError}{" "}
+
+            <button
+              className="ed-link"
+              onClick={() => setProfileError("")}
+            >
+
+              Dismiss
+
+            </button>
+
+          </div>
+
+        )}
+
+
+        {/* =================================
+            API ERROR
+        ================================= */}
 
         {failed.length > 0 && (
+
           <div className="ed-warning">
 
             Some information could not be loaded:{" "}
 
             {failed
+
               .map(
-                (index) =>
-                  [
-                    "Attendance",
-                    "Leave Balance",
-                    "Leave Requests",
-                    "Salary",
-                    "Profile",
-                  ][index]
+                (index) => [
+                  "Attendance",
+                  "Leave Balance",
+                  "Leave Requests",
+                  "Salary",
+                  "Profile",
+                ][index]
               )
+
               .join(", ")}
 
           </div>
+
         )}
+
 
         {/* =================================
             EMPLOYEE PROFILE BANNER
         ================================= */}
 
         {view === "dashboard" && (
+
           <section className="ed-profile">
 
             <div className="ed-profile-photo">
@@ -936,34 +1492,47 @@ export default function EmployeeDashboard() {
                 {profile?.name || "Employee"}
 
                 {profile?.employee_code && (
+
                   <span className="ed-code">
+
                     {profile.employee_code}
+
                   </span>
+
                 )}
 
               </h2>
 
               <p>
+
                 {[
                   profile?.designation,
                   profile?.department,
                 ]
+
                   .filter(Boolean)
+
                   .join(" | ") ||
+
                   "Employee Profile"}
+
               </p>
 
             </div>
 
           </section>
+
         )}
+
 
         {/* =================================
             DASHBOARD / ATTENDANCE
         ================================= */}
 
-        {(view === "dashboard" ||
-          view === "attendance") && (
+        {(
+          view === "dashboard" ||
+          view === "attendance"
+        ) && (
 
           <div
             className={`ed-columns ${
@@ -973,7 +1542,9 @@ export default function EmployeeDashboard() {
             }`}
           >
 
-            {/* ATTENDANCE CALENDAR */}
+            {/* =================================
+                ATTENDANCE CALENDAR
+            ================================= */}
 
             <section className="ed-card ed-calendar">
 
@@ -993,10 +1564,13 @@ export default function EmployeeDashboard() {
                     onClick={previousMonth}
                     aria-label="Previous month"
                   >
+
                     <ChevronLeft size={20} />
+
                   </button>
 
                   <strong>
+
                     {month.toLocaleDateString(
                       "en-IN",
                       {
@@ -1004,18 +1578,22 @@ export default function EmployeeDashboard() {
                         year: "numeric",
                       }
                     )}
+
                   </strong>
 
                   <button
                     onClick={nextMonth}
                     aria-label="Next month"
                   >
+
                     <ChevronRight size={20} />
+
                   </button>
 
                 </div>
 
               </div>
+
 
               {/* CALENDAR GRID */}
 
@@ -1035,20 +1613,26 @@ export default function EmployeeDashboard() {
                     className="ed-weekday"
                     key={day}
                   >
+
                     {day}
+
                   </span>
 
                 ))}
 
                 {Array.from(
                   { length: firstDay },
+
                   (_, index) => (
+
                     <span key={`empty-${index}`} />
+
                   )
                 )}
 
                 {Array.from(
                   { length: totalDays },
+
                   (_, index) => {
 
                     const date = new Date(
@@ -1074,24 +1658,35 @@ export default function EmployeeDashboard() {
                         title={statusInfo[status][1]}
                         aria-label={`${key}, ${statusInfo[status][1]}`}
                         onClick={() => {
+
                           setError("");
+
                           setSelectedDate(key);
+
                         }}
                       >
 
-                        <strong>{index + 1}</strong>
+                        <strong>
+
+                          {index + 1}
+
+                        </strong>
 
                         <small>
+
                           {statusInfo[status][0]}
+
                         </small>
 
                       </button>
 
                     );
+
                   }
                 )}
 
               </div>
+
 
               {/* CALENDAR LEGEND */}
 
@@ -1121,12 +1716,17 @@ export default function EmployeeDashboard() {
               </div>
 
               <p className="ed-muted">
+
                 {loading
+
                   ? "Loading attendance..."
+
                   : "Click on a date to view attendance details."}
+
               </p>
 
             </section>
+
 
             {/* =================================
                 RIGHT SIDE DASHBOARD CARDS
@@ -1143,17 +1743,20 @@ export default function EmployeeDashboard() {
                   <div className="ed-card-head">
 
                     <h2>
+
                       <CalendarDays size={23} />
+
                       Leave Balance
+
                     </h2>
 
                     <button
                       className="ed-link"
-                      onClick={() =>
-                        setView("leaves")
-                      }
+                      onClick={() => setView("leaves")}
                     >
+
                       View Details →
+
                     </button>
 
                   </div>
@@ -1165,16 +1768,23 @@ export default function EmployeeDashboard() {
                       <div key={balance.id}>
 
                         <span>
+
                           {formatLabel(
                             balance.leave_type
                           )}
+
                         </span>
 
                         <strong>
+
                           {balance.remaining_balance}
+
                           {" / "}
+
                           {balance.annual_allowance}
+
                           {" Days"}
+
                         </strong>
 
                         <progress
@@ -1199,31 +1809,42 @@ export default function EmployeeDashboard() {
                   </div>
 
                   {!currentBalances.length && (
+
                     <p className="ed-muted">
+
                       No leave balances available.
+
                     </p>
+
                   )}
 
                 </section>
+
 
                 {/* LATEST SALARY */}
 
                 <section className="ed-card">
 
                   <h2>
+
                     <Wallet size={24} />
+
                     Latest Salary
+
                   </h2>
 
                   {latestSalary ? (
+
                     <>
 
                       <div className="ed-salary">
 
                         <strong>
+
                           {formatCurrency(
                             latestSalary.net_salary
                           )}
+
                         </strong>
 
                         <span
@@ -1233,9 +1854,11 @@ export default function EmployeeDashboard() {
                               : "approved"
                           }
                         >
+
                           {formatLabel(
                             latestSalary.status
                           )}
+
                         </span>
 
                       </div>
@@ -1261,6 +1884,7 @@ export default function EmployeeDashboard() {
                         onClick={handleDownloadPayslip}
                         disabled={processing}
                       >
+
                         <Download size={18} />
 
                         Download Payslip
@@ -1268,10 +1892,13 @@ export default function EmployeeDashboard() {
                       </button>
 
                     </>
+
                   ) : (
 
                     <p className="ed-muted">
+
                       No salary records available.
+
                     </p>
 
                   )}
@@ -1286,6 +1913,7 @@ export default function EmployeeDashboard() {
 
         )}
 
+
         {/* =================================
             QUICK ACTIONS AND RECENT REQUESTS
         ================================= */}
@@ -1299,8 +1927,11 @@ export default function EmployeeDashboard() {
             <section className="ed-card">
 
               <h2>
+
                 <Zap size={23} />
+
                 Quick Actions
+
               </h2>
 
               <div className="ed-actions">
@@ -1308,8 +1939,11 @@ export default function EmployeeDashboard() {
                 <button
                   onClick={() => setView("leaves")}
                 >
+
                   <CalendarPlus size={28} />
+
                   My Leaves
+
                 </button>
 
                 <button
@@ -1318,31 +1952,37 @@ export default function EmployeeDashboard() {
                     !latestSalary || processing
                   }
                 >
+
                   <Download size={28} />
+
                   Download Payslip
+
                 </button>
 
                 <button
-                  onClick={() =>
-                    setView("expenses")
-                  }
+                  onClick={() => setView("expenses")}
                 >
+
                   <Receipt size={28} />
+
                   Submit Expense
+
                 </button>
 
                 <button
-                  onClick={() =>
-                    setView("attendance")
-                  }
+                  onClick={() => setView("attendance")}
                 >
+
                   <Clock size={28} />
+
                   View Attendance
+
                 </button>
 
               </div>
 
             </section>
+
 
             {/* RECENT REQUESTS */}
 
@@ -1351,26 +1991,34 @@ export default function EmployeeDashboard() {
               <div className="ed-card-head">
 
                 <h2>
+
                   <List size={23} />
+
                   Recent Requests
+
                 </h2>
 
                 <button
                   className="ed-link"
                   onClick={() => setView("leaves")}
                 >
+
                   View All →
+
                 </button>
 
               </div>
 
               {[...leaves]
+
                 .sort((a, b) =>
                   String(b.created_at).localeCompare(
                     String(a.created_at)
                   )
                 )
+
                 .slice(0, 3)
+
                 .map((leave) => (
 
                   <div
@@ -1383,14 +2031,21 @@ export default function EmployeeDashboard() {
                     <div>
 
                       <strong>
+
                         {formatLabel(leave.leave_type)}
+
                         {" Leave"}
+
                       </strong>
 
                       <small>
+
                         {leave.start_date}
+
                         {" — "}
+
                         {leave.end_date}
+
                       </small>
 
                     </div>
@@ -1400,7 +2055,9 @@ export default function EmployeeDashboard() {
                         leave.status || ""
                       ).toLowerCase()}
                     >
+
                       {formatLabel(leave.status)}
+
                     </span>
 
                   </div>
@@ -1408,9 +2065,13 @@ export default function EmployeeDashboard() {
                 ))}
 
               {!leaves.length && (
+
                 <p className="ed-muted">
+
                   No recent requests.
+
                 </p>
+
               )}
 
             </section>
@@ -1419,106 +2080,56 @@ export default function EmployeeDashboard() {
 
         )}
 
+
         {/* =================================
             MY PROFILE PAGE
+            EDITABLE PROFILE COMPONENT
         ================================= */}
 
         {view === "profile" && (
 
-          <section className="ed-card">
+          loading && !profile ? (
 
-            <h2>
-              <UserRound size={24} />
-              Profile Information
-            </h2>
+            <section className="ed-card">
 
-            <div className="ed-profile">
+              <p className="ed-muted">
 
-              {renderAvatar()}
+                Loading employee profile...
 
-              <div>
+              </p>
 
-                <h2>
-                  {profile?.name || "Employee"}
-                </h2>
+            </section>
 
-                <p>
-                  {profile?.designation || "-"}
-                </p>
+          ) : (
 
-                <input
-                  type="file"
-                  ref={photoInput}
-                  accept="image/jpeg,image/png,image/webp"
-                  hidden
-                  onChange={handlePhotoUpload}
-                />
+            <EmployeeProfile
 
-                <button
-                  className="ed-primary"
-                  style={{ marginTop: 15 }}
-                  disabled={!profile}
-                  onClick={() =>
-                    photoInput.current?.click()
-                  }
-                >
-                  <Camera size={18} />
+              profile={profile}
 
-                  Change Profile Photo
+              photo={photo}
 
-                </button>
+              photoBusy={photoBusy}
 
-              </div>
+              photoLoading={photoLoading}
 
-            </div>
+              birthdayBusy={birthdayBusy}
 
-            <div className="ed-profile-info-grid">
+              photoInput={photoInput}
 
-              {[
-                [
-                  "Employee Code",
-                  profile?.employee_code,
-                ],
-                ["Full Name", profile?.name],
-                ["Email", profile?.email],
-                ["Phone", profile?.phone],
-                [
-                  "Designation",
-                  profile?.designation,
-                ],
-                ["Department", profile?.department],
-                [
-                  "Joining Date",
-                  profile?.joining_date,
-                ],
-                [
-                  "Status",
-                  profile
-                    ? profile.is_active
-                      ? "Active"
-                      : "Inactive"
-                    : "-",
-                ],
-              ].map(([label, value]) => (
+              handlePhotoUpload={handlePhotoUpload}
 
-                <div
-                  className="ed-info-item"
-                  key={label}
-                >
+              handleRemovePhoto={handleRemovePhoto}
 
-                  <span>{label}</span>
+              onProfileUpdated={handleProfileUpdated}
 
-                  <strong>{value || "-"}</strong>
+              setMessage={setMessage}
 
-                </div>
+            />
 
-              ))}
-
-            </div>
-
-          </section>
+          )
 
         )}
+
 
         {/* =================================
             ATTENDANCE HISTORY PAGE
@@ -1531,12 +2142,17 @@ export default function EmployeeDashboard() {
             <div className="ed-card-head">
 
               <h2>
+
                 <Clock size={23} />
+
                 Attendance History
+
               </h2>
 
               <span className="ed-muted">
+
                 {records.length} Records
+
               </span>
 
             </div>
@@ -1553,12 +2169,14 @@ export default function EmployeeDashboard() {
                   element.clientHeight;
 
                 if (remaining < 60) {
+
                   setHistoryCount((previous) =>
                     Math.min(
                       records.length,
                       previous + 20
                     )
                   );
+
                 }
 
               }}
@@ -1569,12 +2187,19 @@ export default function EmployeeDashboard() {
                 <thead>
 
                   <tr>
+
                     <th>Date</th>
+
                     <th>Check In</th>
+
                     <th>Check Out</th>
+
                     <th>Working Hours</th>
+
                     <th>Status</th>
+
                     <th>Late Arrival</th>
+
                   </tr>
 
                 </thead>
@@ -1582,7 +2207,9 @@ export default function EmployeeDashboard() {
                 <tbody>
 
                   {records
+
                     .slice(0, historyCount)
+
                     .map((record) => (
 
                       <tr key={record.id}>
@@ -1592,32 +2219,48 @@ export default function EmployeeDashboard() {
                           <button
                             className="ed-link"
                             onClick={() => {
+
                               setError("");
 
                               setSelectedDate(
                                 record.attendance_date
                               );
+
                             }}
                           >
+
                             {record.attendance_date}
+
                           </button>
 
                         </td>
 
                         <td>
-                          {formatTime(record.check_in)}
+
+                          {formatTime(
+                            record.check_in
+                          )}
+
                         </td>
 
                         <td>
-                          {formatTime(record.check_out)}
+
+                          {formatTime(
+                            record.check_out
+                          )}
+
                         </td>
 
                         <td>
+
                           {record.working_hours != null
+
                             ? `${Number(
                                 record.working_hours
                               ).toFixed(2)} hrs`
+
                             : "-"}
+
                         </td>
 
                         <td>
@@ -1627,15 +2270,19 @@ export default function EmployeeDashboard() {
                               record.status || ""
                             ).toLowerCase()}`}
                           >
+
                             {formatLabel(record.status)}
+
                           </span>
 
                         </td>
 
                         <td>
+
                           {record.late_arrival
                             ? "Yes"
                             : "No"}
+
                         </td>
 
                       </tr>
@@ -1645,11 +2292,17 @@ export default function EmployeeDashboard() {
                   {!records.length && (
 
                     <tr>
+
                       <td colSpan={6}>
+
                         {loading
+
                           ? "Loading attendance..."
+
                           : "No attendance records found."}
+
                       </td>
+
                     </tr>
 
                   )}
@@ -1661,18 +2314,24 @@ export default function EmployeeDashboard() {
             </div>
 
             <p className="ed-muted">
+
               Showing{" "}
+
               {Math.min(
                 historyCount,
                 records.length
               )}
+
               {" of "}
+
               {records.length} records
+
             </p>
 
           </section>
 
         )}
+
 
         {/* =================================
             MY LEAVES PAGE
@@ -1685,8 +2344,11 @@ export default function EmployeeDashboard() {
             <div className="ed-card-head">
 
               <h2>
+
                 <CalendarDays size={23} />
+
                 My Leave Balances
+
               </h2>
 
               <button
@@ -1697,6 +2359,7 @@ export default function EmployeeDashboard() {
                   )
                 }
               >
+
                 <CalendarPlus size={18} />
 
                 Apply Leave
@@ -1712,14 +2375,21 @@ export default function EmployeeDashboard() {
                 <div key={balance.id}>
 
                   <span>
+
                     {formatLabel(balance.leave_type)}
+
                   </span>
 
                   <strong>
+
                     {balance.remaining_balance}
+
                     {" / "}
+
                     {balance.annual_allowance}
+
                     {" Days"}
+
                   </strong>
 
                   <progress
@@ -1743,8 +2413,20 @@ export default function EmployeeDashboard() {
 
             </div>
 
+            {!currentBalances.length && (
+
+              <p className="ed-muted">
+
+                No leave balances available.
+
+              </p>
+
+            )}
+
             <h2 style={{ marginTop: 30 }}>
+
               Leave Requests
+
             </h2>
 
             {leaves.map((leave) => (
@@ -1759,13 +2441,19 @@ export default function EmployeeDashboard() {
                 <div>
 
                   <strong>
+
                     {formatLabel(leave.leave_type)}
+
                   </strong>
 
                   <small>
+
                     {leave.start_date}
+
                     {" — "}
+
                     {leave.end_date}
+
                   </small>
 
                 </div>
@@ -1775,7 +2463,9 @@ export default function EmployeeDashboard() {
                     leave.status || ""
                   ).toLowerCase()}
                 >
+
                   {formatLabel(leave.status)}
+
                 </span>
 
               </div>
@@ -1783,14 +2473,19 @@ export default function EmployeeDashboard() {
             ))}
 
             {!leaves.length && (
+
               <p className="ed-muted">
+
                 No leave requests available.
+
               </p>
+
             )}
 
           </section>
 
         )}
+
 
         {/* =================================
             EXPENSES PAGE
@@ -1801,28 +2496,42 @@ export default function EmployeeDashboard() {
           <section className="ed-card">
 
             <h2>
+
               <Receipt size={24} />
+
               Expense Reimbursement
+
             </h2>
 
             <div className="ed-coming-soon">
 
               <Receipt size={48} />
 
-              <h3>Expense Management</h3>
+              <h3>
+
+                Expense Management
+
+              </h3>
 
               <p>
+
                 Submit expenses, upload bills and
                 track reimbursement requests.
+
               </p>
 
-              <span>Coming Soon</span>
+              <span>
+
+                Coming Soon
+
+              </span>
 
             </div>
 
           </section>
 
         )}
+
 
         {/* =================================
             HOLIDAYS PAGE
@@ -1833,28 +2542,42 @@ export default function EmployeeDashboard() {
           <section className="ed-card">
 
             <h2>
+
               <CalendarRange size={24} />
+
               Company Holidays
+
             </h2>
 
             <div className="ed-coming-soon">
 
               <CalendarDays size={48} />
 
-              <h3>Holiday Calendar</h3>
+              <h3>
+
+                Holiday Calendar
+
+              </h3>
 
               <p>
+
                 View company holidays and upcoming
                 non-working days.
+
               </p>
 
-              <span>Coming Soon</span>
+              <span>
+
+                Coming Soon
+
+              </span>
 
             </div>
 
           </section>
 
         )}
+
 
         {/* =================================
             SETTINGS PAGE
@@ -1865,33 +2588,98 @@ export default function EmployeeDashboard() {
           <section className="ed-card">
 
             <h2>
+
               <Settings size={24} />
+
               Account Settings
+
             </h2>
 
-            <div className="ed-coming-soon">
 
-              <Settings size={48} />
+            {/* BIRTHDAY PRIVACY */}
 
-              <h3>Employee Settings</h3>
+            <div className="ed-info-item">
 
-              <p>
-                Additional account and notification
-                settings will be available here.
+              <strong>
+
+                Birthday Privacy
+
+              </strong>
+
+              <label
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                }}
+              >
+
+                <input
+                  type="checkbox"
+                  checked={Boolean(
+                    profile?.show_birthday
+                  )}
+                  disabled={
+                    !profile ||
+                    birthdayBusy ||
+                    photoBusy ||
+                    (
+                      !profile?.date_of_birth &&
+                      !profile?.show_birthday
+                    )
+                  }
+                  onChange={handleBirthdaySettings}
+                />
+
+                Show my birthday to colleagues
+
+              </label>
+
+              <p className="ed-muted">
+
+                Only the day and month will be shared
+                in the planned People Directory
+                and birthday dashboard.
+
               </p>
 
-              <button
-                className="ed-primary"
-                onClick={() => setView("profile")}
-              >
-                Manage Profile
-              </button>
+              {profile && !profile.date_of_birth && (
+
+                <p className="ed-muted">
+
+                  Please add your date of birth in My Profile
+                  to enable birthday visibility.
+
+                </p>
+
+              )}
+
+              {birthdayBusy && (
+
+                <p role="status">
+
+                  Saving settings...
+
+                </p>
+
+              )}
 
             </div>
+
+            <button
+              className="ed-primary"
+              style={{ marginTop: 16 }}
+              onClick={() => setView("profile")}
+            >
+
+              Manage Profile
+
+            </button>
 
           </section>
 
         )}
+
 
         {/* =================================
             ATTENDANCE POPUP
@@ -1902,15 +2690,20 @@ export default function EmployeeDashboard() {
           className="ed-dialog"
           aria-label="Attendance details"
           onCancel={(event) => {
+
             event.preventDefault();
+
             closePopup();
+
           }}
           onClick={(event) => {
-            if (
-              event.target === event.currentTarget
-            ) {
+
+            if (event.target === event.currentTarget) {
+
               closePopup();
+
             }
+
           }}
         >
 
@@ -1919,9 +2712,11 @@ export default function EmployeeDashboard() {
             <div className="ed-card-head">
 
               <h2>
+
                 <CalendarDays size={24} />
 
                 Attendance Details
+
               </h2>
 
               <button
@@ -1930,7 +2725,9 @@ export default function EmployeeDashboard() {
                 disabled={processing}
                 aria-label="Close popup"
               >
+
                 <X size={22} />
+
               </button>
 
             </div>
@@ -1945,13 +2742,17 @@ export default function EmployeeDashboard() {
 
                   {new Date(
                     `${selectedDate}T00:00:00`
-                  ).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
+                  ).toLocaleDateString(
+                    "en-IN",
+                    {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }
+                  )}
 
                 </h3>
+
 
                 {/* ATTENDANCE STATUS */}
 
@@ -1981,59 +2782,76 @@ export default function EmployeeDashboard() {
 
                 </div>
 
+
                 {/* CHECK IN */}
 
                 <div className="ed-detail">
 
                   <span>
+
                     <LogIn size={18} />
+
                     Check In
+
                   </span>
 
                   <strong>
+
                     {formatTime(
                       selectedRecord?.check_in
                     )}
+
                   </strong>
 
                 </div>
+
 
                 {/* CHECK OUT */}
 
                 <div className="ed-detail">
 
                   <span>
+
                     <LogOut size={18} />
+
                     Check Out
+
                   </span>
 
                   <strong>
+
                     {formatTime(
                       selectedRecord?.check_out
                     )}
+
                   </strong>
 
                 </div>
+
 
                 {/* WORKING HOURS */}
 
                 <div className="ed-detail">
 
                   <span>
+
                     <Clock size={18} />
+
                     Working Hours
+
                   </span>
 
                   <strong>
 
                     {selectedRecord?.check_in &&
+
                     !selectedRecord?.check_out &&
+
                     selectedDate === today
 
                       ? "In Progress"
 
-                      : selectedRecord?.working_hours !=
-                        null
+                      : selectedRecord?.working_hours != null
 
                       ? `${Number(
                           selectedRecord.working_hours
@@ -2044,6 +2862,7 @@ export default function EmployeeDashboard() {
                   </strong>
 
                 </div>
+
 
                 {/* ONLY TODAY CAN CHECK IN AND OUT */}
 
@@ -2063,6 +2882,7 @@ export default function EmployeeDashboard() {
                         handleAttendance("in")
                       }
                     >
+
                       <LogIn size={18} />
 
                       Check In
@@ -2082,6 +2902,7 @@ export default function EmployeeDashboard() {
                         handleAttendance("out")
                       }
                     >
+
                       <LogOut size={18} />
 
                       Check Out
@@ -2092,6 +2913,7 @@ export default function EmployeeDashboard() {
 
                 )}
 
+
                 {/* ATTENDANCE REGULARIZATION */}
 
                 {selectedDate < today && (
@@ -2100,13 +2922,16 @@ export default function EmployeeDashboard() {
                     className="ed-outline"
                     style={{ marginTop: 16 }}
                     onClick={() => {
+
                       closePopup();
 
                       setMessage(
                         "Attendance regularization is coming soon. Please contact HR."
                       );
+
                     }}
                   >
+
                     <FileText size={18} />
 
                     Regularize Attendance
@@ -2115,24 +2940,34 @@ export default function EmployeeDashboard() {
 
                 )}
 
+
                 {/* FUTURE DATE */}
 
                 {selectedDate > today && (
+
                   <p className="ed-muted">
+
                     Attendance actions are not
                     available for future dates.
+
                   </p>
+
                 )}
 
-                {/* API ERROR */}
+
+                {/* ATTENDANCE API ERROR */}
 
                 {error && (
+
                   <div
                     className="ed-warning"
                     style={{ marginTop: 16 }}
                   >
+
                     {error}
+
                   </div>
+
                 )}
 
               </>
@@ -2146,5 +2981,7 @@ export default function EmployeeDashboard() {
       </main>
 
     </div>
+
   );
+
 }
