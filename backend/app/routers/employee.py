@@ -3,6 +3,8 @@ import logging
 from pathlib import Path
 from uuid import uuid4
 from io import BytesIO
+from datetime import date, timedelta
+from math import ceil
 
 from fastapi import (
     APIRouter,
@@ -15,6 +17,7 @@ from fastapi import (
 
 from fastapi.responses import FileResponse
 
+from sqlalchemy import or_, func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -40,7 +43,20 @@ from app.schemas.employee import (
     EmployeeProfileUpdateResponse,
     EmployeePhotoResponse,
     EmployeeBirthdaySettings,
-    EmployeeBirthdaySettingsResponse
+    EmployeeBirthdaySettingsResponse,
+
+    # People Directory schemas
+
+    EmployeeDirectoryResponse,
+    EmployeeDirectorySummary,
+    DirectoryDepartmentResponse,
+    EmployeeDirectoryFilters,
+    EmployeeDirectoryPaginatedResponse,
+
+    # Birthday schemas
+
+    EmployeeBirthdayResponse,
+    EmployeeBirthdayDashboardResponse
 )
 
 from app.services.security import require_role
@@ -66,9 +82,6 @@ PHOTO_DIR.mkdir(
     parents=True,
     exist_ok=True
 )
-
-# Internal server protection.
-# Frontend automatically compresses photos.
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
 
@@ -220,11 +233,7 @@ def build_employee_profile(employee):
 
         "last_name": employee.last_name,
 
-        # Official email
-
         "email": employee.email,
-
-        # Personal information
 
         "personal_email": employee.personal_email,
 
@@ -240,8 +249,6 @@ def build_employee_profile(employee):
 
         "date_of_birth": employee.date_of_birth,
 
-        # Employment information
-
         "designation": employee.designation,
 
         "department_id": employee.department_id,
@@ -252,13 +259,8 @@ def build_employee_profile(employee):
 
         "is_active": employee.is_active,
 
-        # Profile photo
-
-        "profile_photo": get_profile_photo_url(
-            employee
-        ),
-
-        # Birthday privacy settings
+        "profile_photo":
+            get_profile_photo_url(employee),
 
         "show_birthday": employee.show_birthday
     }
@@ -352,6 +354,348 @@ def validate_user_link(
 
 
 # =====================================
+# NEW: PEOPLE DIRECTORY BASE QUERY
+# =====================================
+
+def get_directory_query(db: Session):
+
+    # Current application supports one company.
+    # Company ID filtering must be added before
+    # introducing multiple companies.
+
+    return (
+        db.query(Employee)
+        .filter(
+            Employee.is_active == True
+        )
+    )
+
+
+# =====================================
+# NEW: HR EMPLOYEE IDENTIFICATION
+# =====================================
+
+def get_hr_condition():
+
+    hr_departments = [
+
+        "hr",
+
+        "human resources",
+
+        "human resource",
+
+        "human resources department",
+
+        "hr department",
+
+        "human resource department"
+
+    ]
+
+    return or_(
+
+        # Check employee department
+
+        Employee.department.has(
+
+            func.lower(
+                func.trim(
+                    Department.department_name
+                )
+            ).in_(hr_departments)
+
+        ),
+
+        # Check linked HR user account
+
+        Employee.user_id.in_(
+
+            db_hr_users_query()
+
+        )
+
+    )
+
+
+# =====================================
+# NEW: HR USER QUERY
+# =====================================
+
+def db_hr_users_query():
+
+    from sqlalchemy import select
+
+    return (
+
+        select(User.id)
+
+        .where(
+
+            User.role == "HR",
+
+            User.is_active == True
+
+        )
+
+    )
+
+
+# =====================================
+# NEW: GET HR EMPLOYEE IDS
+# =====================================
+
+def get_hr_employee_ids(db: Session):
+
+    records = (
+
+        db.query(Employee.id)
+
+        .filter(
+
+            Employee.is_active == True,
+
+            get_hr_condition()
+
+        )
+
+        .all()
+
+    )
+
+    return {
+
+        record[0]
+
+        for record in records
+
+    }
+
+
+# =====================================
+# NEW: DIRECTORY PROFILE PHOTO URL
+# =====================================
+
+def get_directory_photo_url(employee):
+
+    if not employee.profile_photo:
+
+        return None
+
+    return (
+        f"/employees/directory/{employee.id}/photo"
+    )
+
+
+# =====================================
+# NEW: CALCULATE NEXT BIRTHDAY
+# =====================================
+
+def get_next_birthday(
+    birth_date,
+    today
+):
+
+    year = today.year
+
+    while True:
+
+        try:
+
+            birthday = date(
+
+                year,
+
+                birth_date.month,
+
+                birth_date.day
+
+            )
+
+        except ValueError:
+
+            # February 29 birthdays are observed
+            # on February 28 in non-leap years.
+
+            birthday = date(
+                year,
+                2,
+                28
+            )
+
+        if birthday >= today:
+
+            return birthday
+
+        year += 1
+
+
+# =====================================
+# NEW: BUILD DIRECTORY EMPLOYEE RESPONSE
+# =====================================
+
+def build_directory_employee(
+    employee,
+    hr_employee_ids,
+    today
+):
+
+    birthday_day = None
+
+    birthday_month = None
+
+    is_birthday_today = False
+
+    # Respect employee birthday privacy
+
+    if (
+        employee.show_birthday
+        and employee.date_of_birth
+    ):
+
+        birthday_day = (
+            employee.date_of_birth.day
+        )
+
+        birthday_month = (
+            employee.date_of_birth.month
+        )
+
+        next_birthday = get_next_birthday(
+
+            employee.date_of_birth,
+
+            today
+
+        )
+
+        is_birthday_today = (
+            next_birthday == today
+        )
+
+    return EmployeeDirectoryResponse(
+
+        id=employee.id,
+
+        employee_code=employee.employee_code,
+
+        name=(
+
+            f"{employee.first_name} "
+
+            f"{employee.last_name}"
+
+        ).strip(),
+
+        first_name=employee.first_name,
+
+        last_name=employee.last_name,
+
+        email=employee.email,
+
+        # Do not expose personal phone numbers.
+        # A separate work_phone field can be
+        # implemented in the future.
+
+        work_phone=None,
+
+        designation=employee.designation,
+
+        department_id=employee.department_id,
+
+        department_name=employee.department_name,
+
+        profile_photo=get_directory_photo_url(
+            employee
+        ),
+
+        is_hr=employee.id in hr_employee_ids,
+
+        birthday_day=birthday_day,
+
+        birthday_month=birthday_month,
+
+        is_birthday_today=is_birthday_today
+
+    )
+
+
+# =====================================
+# NEW: DIRECTORY SUMMARY
+# =====================================
+
+def get_directory_summary(db: Session):
+
+    total_employees = (
+
+        db.query(
+            func.count(Employee.id)
+        )
+
+        .filter(
+            Employee.is_active == True
+        )
+
+        .scalar()
+
+    ) or 0
+
+    total_hr = (
+
+        db.query(
+            func.count(Employee.id)
+        )
+
+        .filter(
+
+            Employee.is_active == True,
+
+            get_hr_condition()
+
+        )
+
+        .scalar()
+
+    ) or 0
+
+    total_departments = (
+
+        db.query(
+
+            func.count(
+
+                func.distinct(
+                    Employee.department_id
+                )
+
+            )
+
+        )
+
+        .filter(
+
+            Employee.is_active == True,
+
+            Employee.department_id.isnot(None)
+
+        )
+
+        .scalar()
+
+    ) or 0
+
+    return EmployeeDirectorySummary(
+
+        total_employees=total_employees,
+
+        total_hr=total_hr,
+
+        total_departments=total_departments
+
+    )
+
+
+# =====================================
 # GET LOGGED-IN EMPLOYEE PROFILE
 # =====================================
 
@@ -366,6 +710,7 @@ def get_my_profile(
     current_user=Depends(
         require_role("EMPLOYEE")
     )
+
 ):
 
     employee = get_current_employee(
@@ -393,22 +738,17 @@ def update_my_profile(
     current_user=Depends(
         require_role("EMPLOYEE")
     )
-):
 
-    # Get authenticated employee
+):
 
     employee = get_current_employee(
         current_user,
         db
     )
 
-    # Only fields submitted by employee
-
     update_data = profile_data.model_dump(
         exclude_unset=True
     )
-
-    # Reject empty update request
 
     if not update_data:
 
@@ -416,8 +756,6 @@ def update_my_profile(
             status_code=400,
             detail="No profile changes provided"
         )
-
-    # Allowed employee-editable fields
 
     allowed_fields = {
 
@@ -436,12 +774,13 @@ def update_my_profile(
         "emergency_contact_phone",
 
         "date_of_birth"
+
     }
 
-    # Additional backend protection
-
     restricted_fields = (
+
         set(update_data.keys()) - allowed_fields
+
     )
 
     if restricted_fields:
@@ -460,8 +799,6 @@ def update_my_profile(
 
         employee.show_birthday = False
 
-    # Update allowed personal information
-
     for field, value in update_data.items():
 
         setattr(
@@ -469,8 +806,6 @@ def update_my_profile(
             field,
             value
         )
-
-    # Save changes
 
     try:
 
@@ -511,6 +846,7 @@ def update_my_profile(
         "profile": build_employee_profile(
             employee
         )
+
     }
 
 
@@ -531,6 +867,7 @@ def upload_my_profile_photo(
     current_user=Depends(
         require_role("EMPLOYEE")
     )
+
 ):
 
     employee = get_current_employee(
@@ -539,11 +876,16 @@ def upload_my_profile_photo(
     )
 
     logger.info(
+
         "Profile photo upload requested for employee ID: %s",
+
         employee.id
+
     )
 
-    # Read optimized image
+    # =====================================
+    # READ UPLOADED IMAGE
+    # =====================================
 
     try:
 
@@ -573,23 +915,19 @@ def upload_my_profile_photo(
             detail="Uploaded file is empty"
         )
 
-    # Internal server protection
-
     if len(file_content) > MAX_FILE_SIZE:
-
-        logger.warning(
-            "Optimized profile photo exceeds server limit"
-        )
 
         raise HTTPException(
             status_code=413,
             detail=(
-                "Optimized image exceeds the server upload limit. "
-                "Please try another image."
+                "Optimized image exceeds the server "
+                "upload limit. Please try another image."
             )
         )
 
-    # Ensure upload folder exists
+    # =====================================
+    # VERIFY STORAGE DIRECTORY
+    # =====================================
 
     try:
 
@@ -609,24 +947,27 @@ def upload_my_profile_photo(
             detail="Profile photo storage is unavailable"
         )
 
-    # Generate unique filename
+    # Generate unique file name
 
     filename = (
+
         f"employee_{employee.id}_"
+
         f"{uuid4().hex}.jpg"
+
     )
 
     file_path = PHOTO_DIR / filename
 
-    # Validate and optimize image
+    # =====================================
+    # OPTIMIZE PROFILE IMAGE
+    # =====================================
 
     try:
 
         with Image.open(
             BytesIO(file_content)
         ) as image:
-
-            # Validate actual image format
 
             if image.format not in ALLOWED_IMAGE_TYPES:
 
@@ -651,24 +992,34 @@ def upload_my_profile_photo(
 
             image = ImageOps.exif_transpose(image)
 
-            # Handle transparent PNG or WebP images
+            # Handle transparent images
 
             if (
+
                 image.mode in ("RGBA", "LA")
+
                 or "transparency" in image.info
+
             ):
 
                 rgba_image = image.convert("RGBA")
 
                 background = Image.new(
+
                     "RGB",
+
                     rgba_image.size,
+
                     (255, 255, 255)
+
                 )
 
                 background.paste(
+
                     rgba_image,
+
                     mask=rgba_image.getchannel("A")
+
                 )
 
                 image = background
@@ -680,17 +1031,25 @@ def upload_my_profile_photo(
             # Resize while maintaining aspect ratio
 
             image.thumbnail(
+
                 (500, 500),
+
                 Image.Resampling.LANCZOS
+
             )
 
-            # Save optimized photo
+            # Save optimized JPEG
 
             image.save(
+
                 file_path,
+
                 format="JPEG",
+
                 quality=90,
+
                 optimize=True
+
             )
 
     except HTTPException:
@@ -700,9 +1059,13 @@ def upload_my_profile_photo(
         raise
 
     except (
+
         UnidentifiedImageError,
+
         Image.DecompressionBombError,
+
         ValueError
+
     ):
 
         remove_photo_file(filename)
@@ -742,7 +1105,9 @@ def upload_my_profile_photo(
             detail="Unexpected error while processing profile photo"
         )
 
-    # Save photo filename in MySQL
+    # =====================================
+    # SAVE PHOTO REFERENCE IN DATABASE
+    # =====================================
 
     old_photo = employee.profile_photo
 
@@ -769,13 +1134,16 @@ def upload_my_profile_photo(
 
     db.refresh(employee)
 
-    # Delete previous photo after successful update
+    # Remove previous photo
 
     remove_photo_file(old_photo)
 
     logger.info(
+
         "Profile photo successfully saved for employee ID: %s",
+
         employee.id
+
     )
 
     return {
@@ -785,6 +1153,7 @@ def upload_my_profile_photo(
 
         "profile_photo":
             get_profile_photo_url(employee)
+
     }
 
 
@@ -800,6 +1169,7 @@ def get_my_profile_photo(
     current_user=Depends(
         require_role("EMPLOYEE")
     )
+
 ):
 
     employee = get_current_employee(
@@ -812,11 +1182,6 @@ def get_my_profile_photo(
     )
 
     if not photo_path or not photo_path.is_file():
-
-        logger.warning(
-            "Profile photo not found for employee ID: %s",
-            employee.id
-        )
 
         raise HTTPException(
             status_code=404,
@@ -834,7 +1199,9 @@ def get_my_profile_photo(
             "Cache-Control": "private, no-store",
 
             "X-Content-Type-Options": "nosniff"
+
         }
+
     )
 
 
@@ -853,6 +1220,7 @@ def delete_my_profile_photo(
     current_user=Depends(
         require_role("EMPLOYEE")
     )
+
 ):
 
     employee = get_current_employee(
@@ -896,6 +1264,7 @@ def delete_my_profile_photo(
             "Profile photo removed successfully",
 
         "profile_photo": None
+
     }
 
 
@@ -916,6 +1285,7 @@ def update_my_birthday_settings(
     current_user=Depends(
         require_role("EMPLOYEE")
     )
+
 ):
 
     employee = get_current_employee(
@@ -923,11 +1293,12 @@ def update_my_birthday_settings(
         db
     )
 
-    # Employee must have a date of birth
-
     if (
+
         settings.show_birthday
+
         and employee.date_of_birth is None
+
     ):
 
         raise HTTPException(
@@ -969,7 +1340,612 @@ def update_my_birthday_settings(
 
         "show_birthday":
             employee.show_birthday
+
     }
+
+
+# =====================================
+# NEW: GET PEOPLE DIRECTORY
+# =====================================
+
+@router.get(
+    "/directory",
+    response_model=EmployeeDirectoryPaginatedResponse
+)
+def get_people_directory(
+
+    search: str = Query(
+        default="",
+        max_length=150
+    ),
+
+    department_id: int | None = Query(
+        default=None,
+        gt=0
+    ),
+
+    designation: str | None = Query(
+        default=None,
+        max_length=100
+    ),
+
+    hr_only: bool = False,
+
+    page: int = Query(
+        default=1,
+        ge=1
+    ),
+
+    page_size: int = Query(
+        default=20,
+        ge=1,
+        le=20
+    ),
+
+    db: Session = Depends(get_db),
+
+    current_user=Depends(
+        require_role("EMPLOYEE")
+    )
+
+):
+
+    # Verify logged-in employee
+
+    get_current_employee(
+        current_user,
+        db
+    )
+
+    query = get_directory_query(db)
+
+    # =====================================
+    # SEARCH EMPLOYEES
+    # =====================================
+
+    search = search.strip()
+
+    if search:
+
+        search_value = f"%{search}%"
+
+        query = query.outerjoin(
+
+            Department,
+
+            Employee.department_id == Department.id
+
+        )
+
+        query = query.filter(
+
+            or_(
+
+                Employee.employee_code.ilike(
+                    search_value
+                ),
+
+                Employee.first_name.ilike(
+                    search_value
+                ),
+
+                Employee.last_name.ilike(
+                    search_value
+                ),
+
+                func.concat(
+
+                    Employee.first_name,
+
+                    " ",
+
+                    Employee.last_name
+
+                ).ilike(search_value),
+
+                Employee.email.ilike(
+                    search_value
+                ),
+
+                Employee.designation.ilike(
+                    search_value
+                ),
+
+                Department.department_name.ilike(
+                    search_value
+                )
+
+            )
+
+        )
+
+    # =====================================
+    # FILTER BY DEPARTMENT
+    # =====================================
+
+    if department_id is not None:
+
+        query = query.filter(
+
+            Employee.department_id == department_id
+
+        )
+
+    # =====================================
+    # FILTER BY DESIGNATION
+    # =====================================
+
+    if designation:
+
+        query = query.filter(
+
+            Employee.designation == designation.strip()
+
+        )
+
+    # =====================================
+    # FILTER HR MEMBERS
+    # =====================================
+
+    if hr_only:
+
+        query = query.filter(
+            get_hr_condition()
+        )
+
+    # =====================================
+    # COUNT FILTERED EMPLOYEES
+    # =====================================
+
+    total_records = query.count()
+
+    total_pages = ceil(
+        total_records / page_size
+    )
+
+    # =====================================
+    # GET 20 EMPLOYEES PER REQUEST
+    # =====================================
+
+    employees = (
+
+        query
+
+        .order_by(
+
+            Employee.first_name.asc(),
+
+            Employee.last_name.asc(),
+
+            Employee.id.asc()
+
+        )
+
+        .offset(
+
+            (page - 1) * page_size
+
+        )
+
+        .limit(page_size)
+
+        .all()
+
+    )
+
+    hr_employee_ids = get_hr_employee_ids(db)
+
+    today = date.today()
+
+    employee_records = [
+
+        build_directory_employee(
+
+            employee,
+
+            hr_employee_ids,
+
+            today
+
+        )
+
+        for employee in employees
+
+    ]
+
+    # =====================================
+    # RETURN DIRECTORY RESPONSE
+    # =====================================
+
+    return EmployeeDirectoryPaginatedResponse(
+
+        total_records=total_records,
+
+        current_page=page,
+
+        page_size=page_size,
+
+        total_pages=total_pages,
+
+        has_more=page < total_pages,
+
+        summary=get_directory_summary(db),
+
+        employees=employee_records
+
+    )
+
+
+# =====================================
+# NEW: GET DIRECTORY FILTER OPTIONS
+# =====================================
+
+@router.get(
+    "/directory/filters",
+    response_model=EmployeeDirectoryFilters
+)
+def get_people_directory_filters(
+
+    db: Session = Depends(get_db),
+
+    current_user=Depends(
+        require_role("EMPLOYEE")
+    )
+
+):
+
+    get_current_employee(
+        current_user,
+        db
+    )
+
+    # =====================================
+    # GET EMPLOYEE DEPARTMENTS
+    # =====================================
+
+    departments = (
+
+        db.query(Department)
+
+        .join(
+
+            Employee,
+
+            Employee.department_id == Department.id
+
+        )
+
+        .filter(
+            Employee.is_active == True
+        )
+
+        .distinct()
+
+        .order_by(
+            Department.department_name.asc()
+        )
+
+        .all()
+
+    )
+
+    department_list = [
+
+        DirectoryDepartmentResponse(
+
+            id=department.id,
+
+            department_name=department.department_name
+
+        )
+
+        for department in departments
+
+    ]
+
+    # =====================================
+    # GET EMPLOYEE DESIGNATIONS
+    # =====================================
+
+    designation_records = (
+
+        db.query(Employee.designation)
+
+        .filter(
+
+            Employee.is_active == True,
+
+            Employee.designation.isnot(None),
+
+            func.trim(Employee.designation) != ""
+
+        )
+
+        .distinct()
+
+        .order_by(
+            Employee.designation.asc()
+        )
+
+        .all()
+
+    )
+
+    designations = [
+
+        record[0]
+
+        for record in designation_records
+
+    ]
+
+    return EmployeeDirectoryFilters(
+
+        departments=department_list,
+
+        designations=designations
+
+    )
+
+
+# =====================================
+# NEW: GET DIRECTORY PROFILE PHOTO
+# =====================================
+
+@router.get(
+    "/directory/{employee_id}/photo"
+)
+def get_directory_employee_photo(
+
+    employee_id: int,
+
+    db: Session = Depends(get_db),
+
+    current_user=Depends(
+        require_role("EMPLOYEE")
+    )
+
+):
+
+    # Verify authenticated employee
+
+    get_current_employee(
+        current_user,
+        db
+    )
+
+    # Find active employee
+
+    employee = (
+
+        get_directory_query(db)
+
+        .filter(
+
+            Employee.id == employee_id
+
+        )
+
+        .first()
+
+    )
+
+    if not employee:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    # Validate stored photo path
+
+    photo_path = get_photo_path(
+        employee.profile_photo
+    )
+
+    if (
+
+        not photo_path
+
+        or not photo_path.is_file()
+
+    ):
+
+        raise HTTPException(
+            status_code=404,
+            detail="Profile photo not found"
+        )
+
+    return FileResponse(
+
+        path=photo_path,
+
+        media_type="image/jpeg",
+
+        headers={
+
+            "Cache-Control": "private, no-store",
+
+            "X-Content-Type-Options": "nosniff"
+
+        }
+
+    )
+
+
+# =====================================
+# NEW: GET TODAY AND UPCOMING BIRTHDAYS
+# =====================================
+
+@router.get(
+    "/birthdays",
+    response_model=EmployeeBirthdayDashboardResponse
+)
+def get_employee_birthdays(
+
+    days: int = Query(
+        default=7,
+        ge=1,
+        le=366
+    ),
+
+    db: Session = Depends(get_db),
+
+    current_user=Depends(
+        require_role("EMPLOYEE")
+    )
+
+):
+
+    get_current_employee(
+        current_user,
+        db
+    )
+
+    today = date.today()
+
+    end_date = today + timedelta(
+        days=days
+    )
+
+    # =====================================
+    # GET EMPLOYEES WITH BIRTHDAY CONSENT
+    # =====================================
+
+    employees = (
+
+        get_directory_query(db)
+
+        .filter(
+
+            Employee.show_birthday == True,
+
+            Employee.date_of_birth.isnot(None)
+
+        )
+
+        .all()
+
+    )
+
+    today_birthdays = []
+
+    upcoming_birthdays = []
+
+    # =====================================
+    # CALCULATE UPCOMING BIRTHDAYS
+    # =====================================
+
+    for employee in employees:
+
+        birthday = get_next_birthday(
+
+            employee.date_of_birth,
+
+            today
+
+        )
+
+        if birthday > end_date:
+
+            continue
+
+        days_remaining = (
+
+            birthday - today
+
+        ).days
+
+        birthday_record = EmployeeBirthdayResponse(
+
+            id=employee.id,
+
+            employee_code=employee.employee_code,
+
+            name=(
+
+                f"{employee.first_name} "
+
+                f"{employee.last_name}"
+
+            ).strip(),
+
+            designation=employee.designation,
+
+            department_name=employee.department_name,
+
+            profile_photo=get_directory_photo_url(
+                employee
+            ),
+
+            birthday_day=employee.date_of_birth.day,
+
+            birthday_month=employee.date_of_birth.month,
+
+            days_remaining=days_remaining,
+
+            is_today=days_remaining == 0
+
+        )
+
+        # =====================================
+        # TODAY'S BIRTHDAYS
+        # =====================================
+
+        if days_remaining == 0:
+
+            today_birthdays.append(
+                birthday_record
+            )
+
+        # =====================================
+        # UPCOMING BIRTHDAYS
+        # =====================================
+
+        else:
+
+            upcoming_birthdays.append(
+                birthday_record
+            )
+
+    # =====================================
+    # SORT TODAY'S BIRTHDAYS
+    # =====================================
+
+    today_birthdays.sort(
+
+        key=lambda employee:
+            employee.name.lower()
+
+    )
+
+    # =====================================
+    # SORT UPCOMING BIRTHDAYS
+    # =====================================
+
+    upcoming_birthdays.sort(
+
+        key=lambda employee: (
+
+            employee.days_remaining,
+
+            employee.name.lower()
+
+        )
+
+    )
+
+    return EmployeeBirthdayDashboardResponse(
+
+        today_count=len(today_birthdays),
+
+        upcoming_count=len(upcoming_birthdays),
+
+        today_birthdays=today_birthdays,
+
+        upcoming_birthdays=upcoming_birthdays
+
+    )
 
 
 # =====================================
@@ -989,17 +1965,24 @@ def create_employee(
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
+
 ):
 
     # Check duplicate employee code
 
     existing_employee = (
+
         db.query(Employee)
+
         .filter(
+
             Employee.employee_code
             == employee_data.employee_code
+
         )
+
         .first()
+
     )
 
     if existing_employee:
@@ -1012,11 +1995,17 @@ def create_employee(
     # Check duplicate official email
 
     existing_email = (
+
         db.query(Employee)
+
         .filter(
+
             Employee.email == employee_data.email
+
         )
+
         .first()
+
     )
 
     if existing_email:
@@ -1029,8 +2018,11 @@ def create_employee(
     # Validate department
 
     validate_department(
+
         employee_data.department_id,
+
         db
+
     )
 
     # Create employee
@@ -1052,11 +2044,15 @@ def create_employee(
         address=employee_data.address,
 
         emergency_contact_name=(
+
             employee_data.emergency_contact_name
+
         ),
 
         emergency_contact_phone=(
+
             employee_data.emergency_contact_phone
+
         ),
 
         date_of_birth=employee_data.date_of_birth,
@@ -1072,6 +2068,7 @@ def create_employee(
         show_birthday=False,
 
         is_active=True
+
     )
 
     db.add(new_employee)
@@ -1105,9 +2102,16 @@ def create_employee(
 )
 def get_employees(
 
-    page: int = Query(1, ge=1),
+    page: int = Query(
+        1,
+        ge=1
+    ),
 
-    limit: int = Query(10, ge=1, le=100),
+    limit: int = Query(
+        10,
+        ge=1,
+        le=100
+    ),
 
     search: str | None = None,
 
@@ -1122,6 +2126,7 @@ def get_employees(
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
+
 ):
 
     query = db.query(Employee)
@@ -1134,21 +2139,26 @@ def get_employees(
 
         query = query.filter(
 
-            (
-                Employee.first_name.ilike(search_term)
-            ) |
+            or_(
 
-            (
-                Employee.last_name.ilike(search_term)
-            ) |
+                Employee.first_name.ilike(
+                    search_term
+                ),
 
-            (
-                Employee.employee_code.ilike(search_term)
-            ) |
+                Employee.last_name.ilike(
+                    search_term
+                ),
 
-            (
-                Employee.email.ilike(search_term)
+                Employee.employee_code.ilike(
+                    search_term
+                ),
+
+                Employee.email.ilike(
+                    search_term
+                )
+
             )
+
         )
 
     # Department filter
@@ -1156,7 +2166,9 @@ def get_employees(
     if department_id is not None:
 
         query = query.filter(
+
             Employee.department_id == department_id
+
         )
 
     # Designation filter
@@ -1164,9 +2176,13 @@ def get_employees(
     if designation:
 
         query = query.filter(
+
             Employee.designation.ilike(
+
                 f"%{designation}%"
+
             )
+
         )
 
     # Status filter
@@ -1174,7 +2190,9 @@ def get_employees(
     if is_active is not None:
 
         query = query.filter(
+
             Employee.is_active == is_active
+
         )
 
     # Total employee count
@@ -1182,17 +2200,25 @@ def get_employees(
     total_employees = query.count()
 
     total_pages = (
+
         total_employees + limit - 1
+
     ) // limit
 
     offset = (page - 1) * limit
 
     employees = (
+
         query
+
         .order_by(Employee.id)
+
         .offset(offset)
+
         .limit(limit)
+
         .all()
+
     )
 
     return {
@@ -1206,6 +2232,7 @@ def get_employees(
         "total_pages": total_pages,
 
         "employees": employees
+
     }
 
 
@@ -1228,14 +2255,21 @@ def update_employee(
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
+
 ):
 
     employee = (
+
         db.query(Employee)
+
         .filter(
+
             Employee.id == employee_id
+
         )
+
         .first()
+
     )
 
     if not employee:
@@ -1246,15 +2280,23 @@ def update_employee(
         )
 
     update_data = employee_data.model_dump(
+
         exclude_unset=True
+
     )
 
-    # Validate mandatory fields
+    # =====================================
+    # VALIDATE MANDATORY FIELDS
+    # =====================================
 
     for field in [
+
         "first_name",
+
         "last_name",
+
         "email"
+
     ]:
 
         if field in update_data:
@@ -1268,11 +2310,16 @@ def update_employee(
                     detail=f"{field} cannot be empty"
                 )
 
-    # Validate active status
+    # =====================================
+    # VALIDATE EMPLOYEE STATUS
+    # =====================================
 
     if (
+
         "is_active" in update_data
+
         and update_data["is_active"] is None
+
     ):
 
         raise HTTPException(
@@ -1280,11 +2327,16 @@ def update_employee(
             detail="Employee status cannot be empty"
         )
 
-    # Validate user account link
+    # =====================================
+    # VALIDATE LINKED USER ACCOUNT
+    # =====================================
 
     if (
+
         "user_id" in update_data
+
         and update_data["user_id"] is not None
+
     ):
 
         validate_user_link(
@@ -1294,19 +2346,29 @@ def update_employee(
             employee_id=employee_id,
 
             db=db
+
         )
 
-    # Validate duplicate official email
+    # =====================================
+    # VALIDATE DUPLICATE EMAIL
+    # =====================================
 
     if "email" in update_data:
 
         existing_email = (
+
             db.query(Employee)
+
             .filter(
+
                 Employee.email == update_data["email"],
+
                 Employee.id != employee_id
+
             )
+
             .first()
+
         )
 
         if existing_email:
@@ -1316,32 +2378,50 @@ def update_employee(
                 detail="Employee email already exists"
             )
 
-    # Validate department
+    # =====================================
+    # VALIDATE DEPARTMENT
+    # =====================================
 
     if "department_id" in update_data:
 
-        validate_department(
-            update_data["department_id"],
-            db
-        )
+        if update_data["department_id"] != employee.department_id:
 
-    # Disable birthday visibility if DOB is removed
+            validate_department(
+
+                update_data["department_id"],
+
+                db
+
+            )
+
+    # =====================================
+    # DISABLE BIRTHDAY IF DOB IS REMOVED
+    # =====================================
 
     if (
+
         "date_of_birth" in update_data
+
         and update_data["date_of_birth"] is None
+
     ):
 
         employee.show_birthday = False
 
-    # Update employee information
+    # =====================================
+    # UPDATE EMPLOYEE INFORMATION
+    # =====================================
 
     for field, value in update_data.items():
 
         setattr(
+
             employee,
+
             field,
+
             value
+
         )
 
     try:
@@ -1382,14 +2462,21 @@ def get_employee(
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
+
 ):
 
     employee = (
+
         db.query(Employee)
+
         .filter(
+
             Employee.id == employee_id
+
         )
+
         .first()
+
     )
 
     if not employee:
@@ -1416,14 +2503,21 @@ def delete_employee(
     current_user=Depends(
         require_role("ADMIN", "HR")
     )
+
 ):
 
     employee = (
+
         db.query(Employee)
+
         .filter(
+
             Employee.id == employee_id
+
         )
+
         .first()
+
     )
 
     if not employee:
@@ -1448,9 +2542,11 @@ def delete_employee(
 
     return {
 
-        "message": "Employee deactivated successfully",
+        "message":
+            "Employee deactivated successfully",
 
         "employee_id": employee.id,
 
         "is_active": employee.is_active
+
     }

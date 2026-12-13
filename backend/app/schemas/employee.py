@@ -234,9 +234,6 @@ class EmployeeProfileResponse(BaseModel):
 
 class EmployeeProfileUpdate(BaseModel):
 
-    # Reject fields that employees
-    # are not allowed to update
-
     model_config = ConfigDict(
         extra="forbid",
         str_strip_whitespace=True
@@ -286,6 +283,7 @@ class EmployeeProfileUpdate(BaseModel):
     @field_validator("date_of_birth")
     @classmethod
     def validate_date_of_birth(cls, value):
+
         return validate_birth_date(value)
 
     # =====================================
@@ -327,6 +325,7 @@ class EmployeeProfileUpdate(BaseModel):
             value = value.strip()
 
             if not value:
+
                 return None
 
         return value
@@ -372,3 +371,185 @@ class EmployeeBirthdaySettingsResponse(BaseModel):
     message: str
 
     show_birthday: bool
+
+
+# =====================================
+# NEW: PEOPLE DIRECTORY EMPLOYEE RESPONSE
+# =====================================
+
+class EmployeeDirectoryResponse(BaseModel):
+
+    id: int
+
+    employee_code: str
+
+    name: str
+
+    first_name: str
+
+    last_name: str
+
+    # Official contact information
+
+    email: EmailStr
+
+    work_phone: str | None = None
+
+    # Employment information
+
+    designation: str | None = None
+
+    department_id: int | None = None
+
+    department_name: str | None = None
+
+    # Profile photo
+
+    profile_photo: str | None = None
+
+    # HR identification
+
+    is_hr: bool = False
+
+    # Birthday information
+    # Only visible when employee permits it
+
+    birthday_day: int | None = Field(
+        default=None,
+        ge=1,
+        le=31
+    )
+
+    birthday_month: int | None = Field(
+        default=None,
+        ge=1,
+        le=12
+    )
+
+    is_birthday_today: bool = False
+
+
+# =====================================
+# NEW: PEOPLE DIRECTORY SUMMARY
+# =====================================
+
+class EmployeeDirectorySummary(BaseModel):
+
+    total_employees: int = 0
+
+    total_hr: int = 0
+
+    total_departments: int = 0
+
+
+# =====================================
+# NEW: DIRECTORY DEPARTMENT FILTER
+# =====================================
+
+class DirectoryDepartmentResponse(BaseModel):
+
+    id: int
+
+    department_name: str
+
+
+# =====================================
+# NEW: PEOPLE DIRECTORY FILTER OPTIONS
+# =====================================
+
+class EmployeeDirectoryFilters(BaseModel):
+
+    departments: list[
+        DirectoryDepartmentResponse
+    ] = Field(default_factory=list)
+
+    designations: list[str] = Field(
+        default_factory=list
+    )
+
+
+# =====================================
+# NEW: PEOPLE DIRECTORY PAGINATION
+# =====================================
+
+class EmployeeDirectoryPaginatedResponse(BaseModel):
+
+    # Number of employees matching filters
+
+    total_records: int
+
+    # Current page information
+
+    current_page: int
+
+    page_size: int = 20
+
+    total_pages: int
+
+    has_more: bool
+
+    # Overall directory statistics
+
+    summary: EmployeeDirectorySummary
+
+    # Employee records
+
+    employees: list[
+        EmployeeDirectoryResponse
+    ] = Field(default_factory=list)
+
+
+# =====================================
+# NEW: EMPLOYEE BIRTHDAY RESPONSE
+# =====================================
+
+class EmployeeBirthdayResponse(BaseModel):
+
+    id: int
+
+    employee_code: str
+
+    name: str
+
+    designation: str | None = None
+
+    department_name: str | None = None
+
+    profile_photo: str | None = None
+
+    # Birthday without birth year
+
+    birthday_day: int = Field(
+        ge=1,
+        le=31
+    )
+
+    birthday_month: int = Field(
+        ge=1,
+        le=12
+    )
+
+    days_remaining: int = Field(
+        ge=0
+    )
+
+    is_today: bool = False
+
+
+# =====================================
+# NEW: BIRTHDAY DASHBOARD RESPONSE
+# =====================================
+
+class EmployeeBirthdayDashboardResponse(BaseModel):
+
+    today_count: int = 0
+
+    upcoming_count: int = 0
+
+    today_birthdays: list[
+        EmployeeBirthdayResponse
+    ] = Field(default_factory=list)
+
+    upcoming_birthdays: list[
+        EmployeeBirthdayResponse
+    ] = Field(default_factory=list)

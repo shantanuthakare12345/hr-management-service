@@ -1,0 +1,1030 @@
+/* =====================================
+   PEOPLE DIRECTORY CONTAINER
+===================================== */
+
+.pd-container {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    color: #1e293b;
+    font-family: inherit;
+}
+
+.pd-container * {
+    box-sizing: border-box;
+}
+
+
+/* =====================================
+   DIRECTORY HEADER
+===================================== */
+
+.pd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.pd-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: #0f172a;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.pd-header h2 svg {
+    color: #2563eb;
+}
+
+.pd-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 8px 0 0;
+}
+
+
+/* =====================================
+   REFRESH BUTTON
+===================================== */
+
+.pd-refresh-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #ffffff;
+    color: #2563eb;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pd-refresh-button:hover:not(:disabled) {
+    background: #eff6ff;
+    border-color: #2563eb;
+}
+
+.pd-refresh-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =====================================
+   SUMMARY CARDS
+===================================== */
+
+.pd-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.pd-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    min-height: 112px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    text-align: left;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    transition: 0.2s ease;
+}
+
+button.pd-summary-card {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button.pd-summary-card:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
+}
+
+.pd-summary-card span {
+    display: block;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.pd-summary-card strong {
+    display: block;
+    color: #0f172a;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+
+/* =====================================
+   SUMMARY ICONS
+===================================== */
+
+.pd-summary-icon {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.pd-blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.pd-purple {
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.pd-green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+
+/* =====================================
+   SEARCH AND FILTER SECTION
+===================================== */
+
+.pd-filter-section {
+    display: grid;
+    grid-template-columns:
+        minmax(220px, 2fr)
+        repeat(3, minmax(140px, 1fr));
+
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+
+/* =====================================
+   SEARCH INPUT
+===================================== */
+
+.pd-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    background: #f8fafc;
+    transition: 0.2s ease;
+}
+
+.pd-search > svg {
+    flex-shrink: 0;
+    color: #64748b;
+}
+
+.pd-search:focus-within {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.pd-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.pd-search input::placeholder {
+    color: #94a3b8;
+}
+
+.pd-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+
+/* =====================================
+   CLEAR SEARCH BUTTON
+===================================== */
+
+.pd-clear-search {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 4px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.pd-clear-search:hover {
+    background: #e2e8f0;
+    color: #dc2626;
+}
+
+
+/* =====================================
+   FILTER DROPDOWNS
+===================================== */
+
+.pd-filter-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 12px;
+    background: #ffffff;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+}
+
+.pd-filter-input > svg {
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.pd-filter-input select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 2px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.pd-filter-input:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+
+/* =====================================
+   CLEAR FILTERS BUTTON
+===================================== */
+
+.pd-clear-filters {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: fit-content;
+    padding: 10px 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pd-clear-filters:hover {
+    background: #dbeafe;
+}
+
+
+/* =====================================
+   RESULTS HEADER
+===================================== */
+
+.pd-results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.pd-results-header h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.pd-results-header span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   INFINITE SCROLL CONTAINER
+===================================== */
+
+.pd-scroll-container {
+    width: 100%;
+    height: 65vh;
+    min-height: 320px;
+    max-height: 850px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 10px 18px 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+    overscroll-behavior-y: contain;
+}
+
+.pd-scroll-container::-webkit-scrollbar {
+    width: 7px;
+}
+
+.pd-scroll-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.pd-scroll-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.pd-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+
+/* =====================================
+   EMPLOYEE CARD GRID
+===================================== */
+
+.pd-employee-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(245px, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+
+/* =====================================
+   EMPLOYEE CARD
+===================================== */
+
+.pd-employee-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    min-height: 345px;
+    padding: 30px 20px 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    transition: 0.25s ease;
+}
+
+.pd-employee-card:hover {
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+
+/* =====================================
+   HR TEAM BADGE
+===================================== */
+
+.pd-hr-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    background: #ede9fe;
+    color: #7c3aed;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* =====================================
+   EMPLOYEE PROFILE PHOTO
+===================================== */
+
+.pd-avatar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 88px;
+    height: 88px;
+    min-width: 88px;
+    min-height: 88px;
+    margin: 12px auto 18px;
+    overflow: hidden;
+    background: #dbeafe;
+    color: #2563eb;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #dbeafe;
+    font-size: 29px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.pd-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* =====================================
+   EMPLOYEE NAME
+===================================== */
+
+.pd-employee-card h3 {
+    width: 100%;
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   EMPLOYEE DESIGNATION
+===================================== */
+
+.pd-designation {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   EMPLOYEE CODE
+===================================== */
+
+.pd-employee-code {
+    display: inline-block;
+    padding: 4px 11px;
+    margin-bottom: 12px;
+    color: #475569;
+    background: #f1f5f9;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* =====================================
+   DEPARTMENT
+===================================== */
+
+.pd-department {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.pd-department svg {
+    flex-shrink: 0;
+    color: #2563eb;
+}
+
+
+/* =====================================
+   CARD DIVIDER
+===================================== */
+
+.pd-card-divider {
+    width: 100%;
+    height: 1px;
+    background: #e2e8f0;
+    margin: 18px 0;
+}
+
+
+/* =====================================
+   CONTACT INFORMATION
+===================================== */
+
+.pd-contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 12px;
+    text-align: left;
+}
+
+.pd-contact-row svg {
+    flex-shrink: 0;
+    color: #64748b;
+}
+
+.pd-contact-row a {
+    min-width: 0;
+    color: #334155;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.pd-contact-row a:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+
+/* =====================================
+   EMPLOYEE BIRTHDAY
+===================================== */
+
+.pd-birthday {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 2px 0 14px;
+    padding: 9px 12px;
+    background: #fdf2f8;
+    color: #be185d;
+    border: 1px solid #fce7f3;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+}
+
+.pd-birthday svg {
+    flex-shrink: 0;
+}
+
+.pd-birthday-today {
+    background: #fff7ed;
+    color: #c2410c;
+    border-color: #fed7aa;
+    font-weight: 600;
+}
+
+
+/* =====================================
+   COPY EMAIL BUTTON
+===================================== */
+
+.pd-copy-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    margin-top: auto;
+    padding: 10px;
+    background: #ffffff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pd-copy-button:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+}
+
+
+/* =====================================
+   LOADING STATE
+===================================== */
+
+.pd-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    color: #64748b;
+    gap: 15px;
+}
+
+.pd-loading svg {
+    color: #2563eb;
+}
+
+.pd-loading p {
+    margin: 0;
+    font-size: 14px;
+}
+
+
+/* =====================================
+   LOADING MORE EMPLOYEES
+===================================== */
+
+.pd-loading-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.pd-loading-more svg {
+    color: #2563eb;
+}
+
+
+/* =====================================
+   LOAD MORE FALLBACK BUTTON
+===================================== */
+
+.pd-load-more {
+    display: flex;
+    justify-content: center;
+    padding: 24px 0 8px;
+}
+
+.pd-load-more button {
+    padding: 11px 24px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #2563eb;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pd-load-more button:hover {
+    background: #eff6ff;
+}
+
+
+/* =====================================
+   EMPTY DIRECTORY
+===================================== */
+
+.pd-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 300px;
+    padding: 40px 20px;
+    color: #64748b;
+    text-align: center;
+}
+
+.pd-empty > svg {
+    color: #94a3b8;
+}
+
+.pd-empty h3 {
+    margin: 0;
+    color: #334155;
+    font-size: 19px;
+}
+
+.pd-empty p {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+
+/* =====================================
+   SUCCESS MESSAGE
+===================================== */
+
+.pd-message {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.pd-message button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+
+/* =====================================
+   ERROR MESSAGE
+===================================== */
+
+.pd-error {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.pd-error button {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    background: #ffffff;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pd-error button:hover:not(:disabled) {
+    background: #fee2e2;
+}
+
+.pd-error button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =====================================
+   END OF RECORDS MESSAGE
+===================================== */
+
+.pd-end-message {
+    padding: 26px 10px 10px;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   DIRECTORY FOOTER
+===================================== */
+
+.pd-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 14px 8px 0;
+    margin-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   KEYBOARD ACCESSIBILITY
+===================================== */
+
+.pd-container button:focus-visible,
+.pd-container a:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+
+/* =====================================
+   LOADING ANIMATION
+===================================== */
+
+.pd-spin {
+    animation: pd-rotate 0.9s linear infinite;
+}
+
+@keyframes pd-rotate {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+/* =====================================
+   TABLET / SMALL DESKTOP
+===================================== */
+
+@media (max-width: 1200px) {
+
+    .pd-filter-section {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pd-search {
+        grid-column: 1 / -1;
+    }
+
+    .pd-employee-grid {
+        grid-template-columns:
+            repeat(auto-fill, minmax(230px, 1fr));
+    }
+
+    .pd-summary-card {
+        padding: 16px;
+        gap: 12px;
+    }
+
+}
+
+
+/* =====================================
+   TABLET RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 900px) {
+
+    .pd-summary-grid {
+        gap: 12px;
+    }
+
+    .pd-summary-card {
+        padding: 14px;
+    }
+
+    .pd-summary-icon {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+    }
+
+    .pd-summary-card strong {
+        font-size: 25px;
+    }
+
+    .pd-summary-card span {
+        font-size: 12px;
+    }
+
+    .pd-employee-grid {
+        grid-template-columns:
+            repeat(auto-fill, minmax(210px, 1fr));
+        gap: 15px;
+    }
+
+}
+
+
+/* =====================================
+   MOBILE RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 600px) {
+
+    .pd-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .pd-header h2 {
+        font-size: 22px;
+    }
+
+    .pd-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pd-summary-card {
+        min-height: 85px;
+    }
+
+    .pd-filter-section {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .pd-search {
+        grid-column: auto;
+    }
+
+    .pd-employee-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pd-employee-card {
+        padding: 28px 18px 18px;
+    }
+
+    .pd-results-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .pd-scroll-container {
+        height: 65vh;
+        padding-right: 6px;
+    }
+
+    .pd-footer {
+        justify-content: center;
+    }
+
+    .pd-error {
+        flex-wrap: wrap;
+    }
+
+}
+
+
+/* =====================================
+   REDUCED MOTION ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .pd-container * {
+        transition: none !important;
+    }
+
+    .pd-spin {
+        animation: none;
+    }
+
+    .pd-employee-card:hover,
+    button.pd-summary-card:hover {
+        transform: none;
+    }
+
+}
