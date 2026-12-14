@@ -13,7 +13,7 @@ import {
     getEmployeeBirthdays,
     getDirectoryEmployeePhoto,
 } from "../../api/peopleDirectory";
-
+ 
 import "./EmployeeBirthdays.css";
 
 
